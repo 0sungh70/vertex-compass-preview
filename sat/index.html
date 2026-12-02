@@ -1771,10 +1771,8 @@
   function isModule2() { return stageMeta().phase % 2 === 0; }
 
   function items() {
-    var m = stageMeta();
-    if (m.section === 'rw' && m.phase === 2) return itemsApi.itemsFor(state.stage, state.tier.rw || 'easy');
-    if (m.section === 'math' && m.phase === 2) return itemsApi.itemsFor(state.stage, state.tier.math || 'easy');
-    return itemsApi.itemsFor(state.stage);
+    // 모듈 2는 배정 난도 3문항만 — 판정·선택은 lib/items.js displayItems() 한 곳에서 한다.
+    return itemsApi.displayItems(state.stage, state.tier);
   }
   function currentItem() { return items()[state.index]; }
 
@@ -2167,7 +2165,9 @@
   var pendingStage = null;
 
   function gradeStage(key, tier) {
-    return scoring.gradeSection(itemsApi.scoringItems(key, tier), state.answers);
+    // 화면(displayItems)과 채점(scoringItems)이 같은 모듈 2 난도 기본값('easy')을 쓴다.
+    var t = itemsApi.isSecondModule(key) ? (tier || 'easy') : null;
+    return scoring.gradeSection(itemsApi.scoringItems(key, t), state.answers);
   }
 
   function showOverlay(opts) {
@@ -2262,8 +2262,8 @@
   var STATUS_LABEL = { correct: '정답', incorrect: '오답', blank: '무응답', unparsable: '형식 오류', key_error: '키 오류' };
 
   function stageTier(key) {
-    if (key === 'rw-m2') return state.tier.rw;
-    if (key === 'math-m2') return state.tier.math;
+    if (key === 'rw-m2') return state.tier.rw || 'easy';
+    if (key === 'math-m2') return state.tier.math || 'easy';
     return null;
   }
 

@@ -375,6 +375,20 @@
     return list.filter(function (it) { return it.tier === tier; });
   }
 
+  // 모듈 2 판정은 phase의 홀짝으로만 한다. rw-m2(2), math-m2(4) 모두 모듈 2다.
+  // (v1.4 결함: 화면 코드가 phase === 2 만 검사해 math-m2가 난도 필터를 못 타고 6문항을 보여 줬다.)
+  function isSecondModule(key) {
+    return stage(key).phase % 2 === 0;
+  }
+
+  // 화면에 띄울 문항 목록. 모듈 2는 배정 난도(tiers[section]) 문항만, 모듈 1은 전체 문항.
+  function displayItems(key, tiers) {
+    var st = stage(key);
+    if (!isSecondModule(key)) return itemsFor(key);
+    var tier = (tiers && tiers[st.section]) || 'easy';
+    return itemsFor(key, tier);
+  }
+
   // 화면·채점에 넘기는 최소 필드(정답 키는 채점 호출 때만 쓴다).
   function scoringItems(key, tier) {
     return itemsFor(key, tier).map(function (it) {
@@ -405,6 +419,8 @@
     SKILL_LABEL: SKILL_LABEL,
     stage: stage,
     itemsFor: itemsFor,
+    isSecondModule: isSecondModule,
+    displayItems: displayItems,
     scoringItems: scoringItems,
     evidenceOffset: evidenceOffset,
     allItems: allItems
