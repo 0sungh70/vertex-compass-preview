@@ -1,43 +1,2661 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow, noarchive">
-<title>Vertex Digital SAT — 준비 중</title>
+<title>VERTEX EDUCATION · Digital SAT 진단</title>
+<!--
+  정적 프리뷰(응시 → 채점 → 추정 점수 → 간이 리포트).
+  - 외부 CDN·폰트·API 호출 없음. 파일만 열면 동작한다.
+  - 문항은 전부 자체 작성 샘플이며 화면에 [샘플 문항 · 자체 제작]으로 표기한다.
+  - 시험 화면의 스타일을 참고한 자체 화면이며, 공식 화면의 재현·규격 준수 검증 전이다('이 진단의 범위' 참조).
+-->
 <style>
-  :root { color-scheme: light; }
+  :root {
+    --ink: #1F2A44;
+    --muted: #5A6478;
+    --accent: #2E6BD8;
+    --accent-dark: #1D4FA8;
+    --surface: #E8EEF9;
+    --surface-2: #F4F7FC;
+    --line: #D3DBE8;
+    --ok: #1B6B45;
+    --ok-bg: #E6F3EC;
+    --warn: #A3241F;
+    --warn-bg: #FBECEB;
+    --flag: #B26A00;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(31, 42, 68, .08), 0 8px 24px rgba(31, 42, 68, .06);
+    --font: "Noto Sans CJK KR", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-serif: Georgia, "Liberation Serif", "Noto Serif CJK KR", serif;
+  }
+
   * { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
   body {
-    margin: 0; min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    background: #f6f7f9; color: #1c2430;
-    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    padding: 24px;
+    margin: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background: #fff;
+    -webkit-text-size-adjust: 100%;
   }
-  .card {
-    background: #ffffff; border: 1px solid #e3e6eb; border-radius: 16px;
-    max-width: 480px; width: 100%; padding: 40px 32px; text-align: center;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  ul { padding-left: 1.1em; }
+
+  button { font: inherit; color: inherit; }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
   }
+
+  .skip {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 10;
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 0 0 var(--radius) 0;
+  }
+  .skip:focus { left: 0; }
+
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ---------- 공통 상단 바 ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px 16px;
+    flex-wrap: wrap;
+    min-height: 64px;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    flex: none;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.2;
+  }
+
+  .brand-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .module-switch {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+
+  .module-switch button {
+    border: 0;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    min-height: 32px;
+  }
+
+  .module-switch button[aria-pressed="true"] {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(31, 42, 68, .14);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+
+  .student {
+    font-size: 12.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .module-current {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    white-space: nowrap;
+  }
+
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 4px 4px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+  }
+
+  .timer {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: 15px;
+    min-width: 52px;
+    text-align: right;
+    letter-spacing: .02em;
+  }
+
+  .timer[data-state="hidden"] { visibility: hidden; }
+  .timer[data-state="warning"] { color: var(--warn); }
+
+  .btn-ghost {
+    border: 0;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 28px;
+  }
+
+  .icon-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: #fff;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  /* ---------- 응시 화면 ---------- */
+  .screen {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+
+  .screen[hidden] { display: none; }
+
+  .exam-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0;
+    min-height: 0;
+  }
+
+  .exam-body.is-math {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .exam-body.is-math .pane-passage { display: none; }
+
+  .pane {
+    min-width: 0;
+    padding: 22px 24px 28px;
+    overflow: auto;
+  }
+
+  .pane-passage {
+    border-right: 1px solid var(--line);
+    background: var(--surface-2);
+  }
+
+  .exam-body.is-math .pane-question {
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .pane-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    background: #E4EDFB;
+    border-radius: 6px;
+    padding: 4px 8px;
+    line-height: 1.3;
+  }
+
+  .passage {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    line-height: 1.75;
+    color: var(--ink);
+    max-width: 62ch;
+  }
+
+  .passage-empty {
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--muted);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+
+  .q-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+
+  .q-count {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .02em;
+  }
+
+  .flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 36px;
+  }
+
+  .flag[aria-pressed="true"] {
+    border-color: #EBCB93;
+    color: var(--flag);
+    background: #FDF6E8;
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding: 8px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+  }
+
+  .tools[hidden] { display: none; }
+
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    min-height: 40px;
+    cursor: not-allowed;
+    color: var(--muted);
+  }
+
+  .tool-note {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .stem {
+    font-size: 16px;
+    line-height: 1.65;
+    white-space: pre-line;
+    margin-bottom: 18px;
+    max-width: 60ch;
+  }
+
+  .choices {
+    display: grid;
+    gap: 10px;
+    max-width: 640px;
+  }
+
+  /* v1.4 수정: .choices{display:grid}가 hidden 속성의 기본 display:none을 덮어써
+     주관식(spr) 문항에서 이전 객관식 선택지가 남아 보이던 문제. */
+  .choices[hidden] { display: none; }
+
+  .choice-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    cursor: pointer;
+    line-height: 1.55;
+    font-size: 14.5px;
+    transition: border-color .12s ease, background-color .12s ease;
+  }
+
+  .choice:hover { border-color: #A9BBDA; }
+
+  .choice input {
+    position: absolute;
+    opacity: 0;
+    width: 1px; height: 1px;
+  }
+
+  .choice input:focus-visible + .badge {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .badge {
-    display: inline-block; font-size: 12px; letter-spacing: .08em;
-    color: #5b6675; background: #f0f2f5; border-radius: 999px;
-    padding: 6px 12px; margin-bottom: 22px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    background: #fff;
   }
-  h1 { font-size: 22px; line-height: 1.4; margin: 0 0 12px; font-weight: 700; }
-  p { font-size: 15px; line-height: 1.7; color: #4a5566; margin: 0; }
-  p + p { margin-top: 10px; }
-  .en { margin-top: 22px; padding-top: 18px; border-top: 1px solid #eef0f3; font-size: 13px; color: #6b7686; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: #d9a441; display: inline-block; margin-right: 7px; vertical-align: 1px; }
+
+  .choice-text { min-width: 0; overflow-wrap: anywhere; }
+
+  .choice-row.is-selected .choice {
+    border-color: var(--accent);
+    background: #EDF3FE;
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .choice-row.is-selected .badge {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .choice-row.is-eliminated .choice {
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+
+  .choice-row.is-eliminated .choice-text {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .elim {
+    flex: none;
+    width: 40px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .elim[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  .spr { margin-top: 4px; max-width: 320px; }
+  .spr[hidden] { display: none; }
+
+  .spr-note {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 60ch;
+  }
+
+  .spr-note[hidden] { display: none; }
+
+  .spr label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .spr input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .spr input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px #DCE8FB; }
+
+  .hint-line {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .placeholder-note {
+    margin-top: 18px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    max-width: 640px;
+  }
+
+  .placeholder-note[hidden] { display: none; }
+
+  /* ---------- 하단 바 ---------- */
+  .bottombar {
+    display: flex;
+    align-items: center;
+    gap: 12px 16px;
+    flex-wrap: wrap;
+    padding: 10px 20px;
+    border-top: 1px solid var(--line);
+    background: #fff;
+    position: sticky;
+    bottom: 0;
+    z-index: 6;
+    box-shadow: 0 -6px 16px rgba(31, 42, 68, .06);
+  }
+
+  .bb-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+
+  .bb-left b {
+    color: var(--ink);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font);
+  }
+
+  .bb-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 42px;
+    cursor: pointer;
+  }
+
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+
+  /* ---------- 문항 목록 ---------- */
+  .nav-panel {
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+    padding: 16px 20px 20px;
+  }
+
+  /* v1.1: 작은 화면에서 고정 하단 바가 문항 목록 마지막 행을 덮지 않도록 여백을 둔다 */
+  html { scroll-padding-bottom: 12px; }
+  @media (max-width: 900px) {
+    html { scroll-padding-bottom: 130px; }
+    .nav-panel { padding-bottom: 28px; }
+    .nav-item { scroll-margin-bottom: 130px; }
+  }
+
+  .nav-panel[hidden] { display: none; }
+
+  .nav-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .nav-title { font-size: 13px; font-weight: 700; }
+
+  .nav-legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+
+  .dot {
+    width: 12px; height: 12px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: #fff;
+    display: inline-block;
+  }
+
+  .dot.answered { background: #D8E5FB; border-color: #A9C2EC; }
+  .dot.flagged { background: #FDF0D8; border-color: #EBCB93; }
+  .dot.current { background: #fff; border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+
+  .nav-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 900px;
+    min-width: 0;
+  }
+
+  .nav-item {
+    position: relative;
+    flex: 0 0 46px;
+    min-height: 46px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .nav-item[data-answered="true"] {
+    background: #D8E5FB;
+    border-color: #A9C2EC;
+    color: var(--ink);
+  }
+
+  .nav-item[data-flagged="true"]::after {
+    content: "";
+    position: absolute;
+    top: 5px; right: 5px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--flag);
+  }
+
+  .nav-item[aria-current="true"] {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 2px var(--accent);
+    color: var(--ink);
+  }
+
+  /* ---------- 결과 화면 ---------- */
+  .result-body {
+    padding: 24px 20px 48px;
+    background: var(--surface-2);
+    overflow: auto;
+  }
+
+  .result-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: grid;
+    gap: 16px;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .card h2 {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .01em;
+  }
+
+  .card-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .score-total {
+    border-radius: 12px;
+    background: var(--ink);
+    color: #fff;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .score-total .label { font-size: 11.5px; letter-spacing: .08em; opacity: .78; }
+  .score-total .value {
+    font-size: clamp(34px, 5vw, 46px);
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .score-total .value span { font-size: 15px; font-weight: 500; opacity: .7; }
+  .score-total .foot { font-size: 11.5px; opacity: .72; margin-top: 6px; }
+
+  .score-sec {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    background: #fff;
+    min-width: 0;
+  }
+
+  .score-sec .label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .score-sec .value {
+    font-size: 30px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .score-sec .value span { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .score-sec .raw { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .meter {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface);
+    overflow: hidden;
+    margin-top: 10px;
+  }
+
+  .meter > span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+  }
+
+  .note {
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 14px;
+  }
+
+  .skill-list { display: grid; gap: 10px; }
+
+  .skill-row {
+    display: grid;
+    grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) 74px;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .skill-name { font-size: 13px; min-width: 0; }
+  .skill-name em { font-style: normal; color: var(--muted); font-size: 11px; display: block; }
+  .skill-count { font-size: 12px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+
+  .tutor-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .q-preview {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    background: var(--surface-2);
+    min-width: 0;
+  }
+
+  .q-preview .who { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .q-preview .stem { font-size: 14px; margin-bottom: 10px; }
+  .q-preview .passage { font-size: 14px; line-height: 1.65; margin-bottom: 10px; }
+
+  .pick-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 13px;
+    padding: 7px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .pick-row:first-of-type { border-top: 0; }
+
+  .pick {
+    flex: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+  }
+
+  .pick-row.is-picked .pick { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+  .pick-row.is-answer .pick { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .pick-row .pick-text { min-width: 0; }
+  .pick-row.is-picked .pick-text { font-weight: 600; }
+
+  .pick-flag {
+    margin-left: auto;
+    flex: none;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ok);
+    background: var(--ok-bg);
+    border: 1px solid #BFDCCB;
+    border-radius: 999px;
+    padding: 2px 8px;
+    align-self: center;
+  }
+
+  .answer-reveal {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px 14px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+  }
+
+  .answer-reveal .hint-line { margin: 0; flex: 1 1 260px; }
+
+  /* 실제 응시 채점(샘플 4문항) */
+  .actual-total {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 12px;
+  }
+
+  .actual-total span { font-size: 13px; font-weight: 500; color: var(--muted); }
+
+  .actual-grid {
+    display: grid;
+    /* v1.2: 한 줄에 한 문항. 주관식 자유 입력은 길이를 예측할 수 없어 다열 배치에서는
+       입력값 칸이 80px대로 줄어 읽을 수 없다. */
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .actual-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+    min-width: 0;
+  }
+
+  .actual-what { font-weight: 600; flex: none; }
+  /* v1.2: 자유 입력(주관식)은 길이를 예측할 수 없다. 줄바꿈 없이 넘치면 이웃 행을 덮으므로
+     카드 안에서 줄바꿈되게 하고 오른쪽 정렬을 유지한다. */
+  .actual-given {
+    color: var(--muted);
+    font-size: 12px;
+    margin-left: auto;
+    min-width: 0;
+    flex: 1 1 auto;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  .actual-status {
+    flex: none;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 3px 9px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    background: #fff;
+  }
+
+  .actual-status.is-correct { color: var(--ok); background: var(--ok-bg); border-color: #BFDCCB; }
+  .actual-status.is-incorrect { color: var(--warn); background: var(--warn-bg); border-color: #EFC9C6; }
+  .actual-status.is-blank,
+  .actual-status.is-unparsable { color: var(--flag); background: #FDF6E8; border-color: #EBCB93; }
+
+  .steps { display: grid; gap: 10px; }
+
+  .step {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .step[data-locked="true"] { opacity: .55; }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--surface-2);
+  }
+
+  .step-num {
+    flex: none;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .step-title { font-size: 13px; font-weight: 700; }
+  .step-body { padding: 12px 14px 14px; font-size: 13.5px; line-height: 1.7; }
+  .step-body[hidden] { display: none; }
+
+  .step-body .ask { color: var(--accent-dark); font-weight: 600; }
+
+  .step-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 0 14px 14px;
+  }
+
+  .step-actions[hidden] { display: none; }
+
+  .btn-small {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    min-height: 38px;
+    cursor: pointer;
+  }
+
+  .btn-small[disabled] { opacity: .45; cursor: not-allowed; }
+
+  .btn-small.is-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    border-radius: 14px;
+    padding: 20px 22px;
+    background: linear-gradient(120deg, #1F2A44 0%, #2E6BD8 100%);
+    color: #fff;
+  }
+
+  .banner h2 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .banner p { font-size: 12.5px; line-height: 1.6; opacity: .92; max-width: 62ch; }
+  .banner .btn-light {
+    border: 0;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 44px;
+    cursor: not-allowed;
+    opacity: .95;
+  }
+
+  .limits ul { font-size: 12.5px; line-height: 1.75; color: var(--ink); display: grid; gap: 4px; }
+  .limits li::marker { color: var(--warn); }
+
+  @media (max-width: 900px) {
+    .exam-body { grid-template-columns: minmax(0, 1fr); align-content: start; }
+    .module-current { display: none; }
+    .pane-passage {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+    }
+    .pane { padding: 16px 16px 20px; }
+    .passage { font-size: 16.5px; }
+    .score-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .score-total { grid-column: 1 / -1; }
+    .tutor-grid { grid-template-columns: minmax(0, 1fr); }
+    .skill-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 62px; }
+  }
+
+  @media (max-width: 620px) {
+    .topbar { padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
+    .icon-btn { display: none; }
+    .stage-chip { order: 3; width: 100%; padding: 4px 8px; border-radius: 8px; }
+    .tool-panel { padding: 10px; }
+    .ref-body { max-height: 52vh; }
+    .brand-sub { display: none; }
+    .student { display: none; }
+    .module-current { display: none; }
+    .bottombar { padding: 10px 12px; }
+    .bb-right { width: 100%; margin-left: 0; }
+    .bb-right .btn { flex: 1 1 auto; justify-content: center; }
+    .score-grid { grid-template-columns: minmax(0, 1fr); }
+    .skill-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .skill-count { text-align: left; }
+    .result-body { padding: 16px 12px 32px; }
+    .card { padding: 16px 14px; }
+    .banner { padding: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+  /* ===== v1.3 추가: 단계 표시 · 도구 패널 · 시간 · 배정 · 전환 오버레이 ===== */
+  .stage-chip {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 6px 12px; border: 1px solid #C3CDDD; border-radius: 999px;
+    background: #fff; font-size: 12px; color: var(--muted);
+  }
+  .stage-chip .stage-phase { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
+  .stage-chip .stage-name { font-weight: 600; }
+
+  .tool-panel {
+    border: 1px solid #C3CDDD; border-radius: 12px; background: #fff;
+    padding: 12px; margin: 0 0 14px;
+  }
+  .tool-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+  .graph-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .graph-controls label { font-weight: 700; font-size: 13px; }
+  .graph-controls input {
+    flex: 1 1 200px; min-width: 0; padding: 8px 10px; font: inherit; font-size: 14px;
+    border: 1px solid #C3CDDD; border-radius: 8px; background: #fff;
+  }
+  .graph-hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+  .graph-error { font-size: 12px; color: #a4232b; background: #fdeef0; border-radius: 8px; padding: 6px 8px; margin: 8px 0 0; }
+  .graph-stage { margin: 10px 0 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+  .graph-stage svg { display: block; width: 100%; height: auto; }
+  .graph-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  .graph-range { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .graph-range input { width: 58px; padding: 4px 6px; font: inherit; font-size: 12px; border: 1px solid #C3CDDD; border-radius: 6px; }
+  .graph-tools-note { font-size: 11px; color: #78829A; }
+  .tool-disclaimer { font-size: 11px; line-height: 1.5; color: #78829A; margin: 10px 0 0; }
+
+  .ref-body { max-height: min(44vh, 380px); overflow: auto; padding: 0 4px 8px 0;
+    box-shadow: inset 0 -10px 10px -10px rgba(31,42,68,.25); }
+  .ref-count { font-size: 11px; color: #78829A; margin-left: auto; margin-right: 8px; }
+  .ref-body h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 12px 0 4px; }
+  .ref-body ul { list-style: none; margin: 0; padding: 0; }
+  .ref-body li { padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .ref-body li strong { display: block; font-size: 13px; }
+  .ref-formula { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+  .ref-note { display: block; font-size: 11.5px; line-height: 1.55; color: #4a5468; margin-top: 4px; }
+
+  .pace-line { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+  .pace-line[data-state="slow"] { color: #a4232b; font-weight: 600; }
+
+  .evidence-line {
+    font-size: 12px; line-height: 1.5; color: #0b5c2e; background: #eaf7ef;
+    border-left: 3px solid #1f9d55; border-radius: 0 8px 8px 0; padding: 8px 10px; margin: 10px 0 0;
+  }
+
+  .nav-item[data-slow="true"] { box-shadow: inset 0 0 0 2px #f0a63a; }
+  .dot.slow { background: #f0a63a; }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+    background: rgba(16, 22, 30, .62); padding: 20px;
+  }
+  .overlay[hidden] { display: none; }
+  .overlay-card {
+    width: min(560px, 100%); background: #fff; color: var(--ink);
+    border-radius: 16px; padding: 22px 22px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.25);
+  }
+  .overlay-kicker { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  .overlay-card h2 { font-size: 20px; margin: 0 0 10px; }
+  .overlay-body { font-size: 14px; margin: 0 0 10px; }
+  .overlay-list { margin: 0 0 10px; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+  .overlay-note { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+  .overlay-actions { display: flex; justify-content: flex-end; }
+
+  .route-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .route-cell { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; }
+  .route-head { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .route-value { font-size: 18px; font-weight: 700; }
+  .route-sub { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+
+  .pace-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .pace-cell { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fff; }
+  .pace-head { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .pace-body { font-size: 12px; color: var(--muted); }
+  .pace-skip { font-size: 12px; color: #a4232b; margin-top: 6px; }
+
+  /* ===== v1.4: 추정 점수 카드 · 간이 결과 리포트(이메일 동의) ===== */
+  .score-total .value .num { font-size: inherit; font-weight: inherit; }
+  .score-total .value .of { font-size: 15px; font-weight: 500; opacity: .7; }
+  .score-sec .value .num { font-size: inherit; font-weight: inherit; color: inherit; }
+
+  .estimate-warn {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 14px 0 0;
+    padding: 11px 14px;
+    border: 1px solid #EFC9C6;
+    border-left: 4px solid var(--warn);
+    border-radius: 10px;
+    background: var(--warn-bg);
+    color: #7d1b17;
+  }
+  .estimate-warn strong { font-size: 13px; font-weight: 700; line-height: 1.45; }
+  .estimate-warn .en { font-size: 11.5px; line-height: 1.45; opacity: .85; }
+  .estimate-warn.compact { margin: 10px 0 0; padding: 9px 12px; }
+  .estimate-warn.compact strong { font-size: 12.5px; }
+
+  .report-lede { font-size: 13px; line-height: 1.65; color: var(--ink); margin: 0 0 14px; max-width: 68ch; }
+  .report-form { display: grid; gap: 14px; max-width: 640px; }
+  .report-form .field { display: grid; gap: 6px; }
+  .report-form label { font-size: 12.5px; font-weight: 700; }
+  .report-form input[type="email"] {
+    width: 100%; padding: 10px 12px; font: inherit; font-size: 14px;
+    border: 1px solid #C3CDDD; border-radius: 8px; background: #fff; min-height: 44px;
+  }
+  .report-form input[type="email"][aria-invalid="true"] { border-color: var(--warn); background: #fdf3f2; }
+  .report-form .help { font-size: 11.5px; line-height: 1.5; color: var(--muted); margin: 0; }
+
+  .consent-box {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+    padding: 12px 14px;
+  }
+  .consent-head {
+    display: flex; align-items: flex-start; gap: 9px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .consent-head input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; }
+  .consent-text {
+    margin: 8px 0 0 27px;
+    font-size: 11.5px; line-height: 1.65; color: var(--muted);
+  }
+  .consent-text b { color: var(--ink); }
+  .consent-box[data-invalid="true"] { border-color: var(--warn); background: var(--warn-bg); }
+
+  .form-error {
+    margin: 0; padding: 9px 12px;
+    font-size: 12.5px; font-weight: 600; line-height: 1.5;
+    color: #7d1b17; background: var(--warn-bg);
+    border: 1px solid #EFC9C6; border-radius: 8px;
+  }
+  .form-error[hidden] { display: none; }
+
+  .report-actions { display: flex; align-items: center; gap: 12px 14px; flex-wrap: wrap; }
+
+  .report-preview {
+    margin-top: 16px; padding: 16px 18px;
+    border: 1px solid #C3CDDD; border-radius: 12px; background: #fff;
+    box-shadow: var(--shadow);
+  }
+  .report-preview[hidden] { display: none; }
+  .report-preview-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: 13px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  }
+  .report-preview-head span { font-size: 11.5px; color: var(--muted); }
+  .report-score { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .report-score .num { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .report-score .of { font-size: 13px; color: var(--muted); }
+  .report-score .sections { font-size: 12.5px; color: var(--muted); }
+  .report-body { display: grid; gap: 12px; margin-top: 12px; }
+  .report-block h3 { font-size: 12.5px; font-weight: 700; margin: 0 0 4px; }
+  .report-block p, .report-block ul { font-size: 12.5px; line-height: 1.65; color: var(--ink); margin: 0; }
+  .report-block li::marker { color: var(--accent); }
+  .banner .btn-light { cursor: pointer; }
+  .banner .btn-light:hover { background: #eef3fc; }
+
+  .btn-link {
+    border: 0; background: none; padding: 0; font: inherit; font-size: 12px;
+    color: #1f6feb; text-decoration: underline; cursor: pointer;
+  }
+
 </style>
 </head>
 <body>
-  <main class="card">
-    <div class="badge">VERTEX DIGITAL SAT</div>
-    <h1><span class="dot" aria-hidden="true"></span>지금은 준비 중입니다</h1>
-    <p>더 나은 화면으로 다시 열기 위해 점검하고 있습니다.<br>잠시 후 다시 확인해 주세요.</p>
-    <p class="en">This page is temporarily closed for maintenance.<br>Please check back a little later.</p>
-  </main>
+<a class="skip" href="#examMain">본문으로 바로 가기</a>
+
+<!-- ================= 화면 1: 실전 응시 ================= -->
+<main id="screen-exam" class="screen" aria-label="모의 응시 화면">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">V</span>
+      <span class="brand-text">
+        <span class="brand-name">VERTEX EDUCATION</span>
+        <span class="brand-sub">Digital SAT · 진단 응시</span>
+      </span>
+    </div>
+
+    <div class="stage-chip" id="stageChip" role="status" aria-live="polite">
+      <span class="stage-phase" id="stagePhase">1 / 4</span>
+      <span class="stage-name" id="moduleCurrent">Reading &amp; Writing · Module 1</span>
+    </div>
+
+    <div class="topbar-right">
+      <span class="student">샘플 응시자</span>
+      <div class="timer-wrap">
+        <span id="timer" class="timer" role="timer" aria-live="off" aria-label="남은 시간">32:00</span>
+        <button type="button" id="timerToggle" class="btn-ghost" aria-pressed="false">Hide</button>
+      </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="exam-body" id="examMain">
+    <section class="pane pane-passage" aria-label="지문">
+      <div class="pane-head">
+        <span class="tag" id="passageTag">[샘플 문항 · 자체 제작]</span>
+      </div>
+      <div class="passage" id="passage"></div>
+      <p class="hint-line">이 화면에서는 지문 선택·형광펜 기능을 제공하지 않습니다.</p>
+    </section>
+
+    <section class="pane pane-question" aria-label="문항">
+      <div class="q-head">
+        <span class="q-count" id="qCount">Question 1 of 4</span>
+        <button type="button" id="flagBtn" class="flag" aria-pressed="false">
+          <span aria-hidden="true">⚑</span> Mark for Review
+        </button>
+      </div>
+
+      <div class="tools" id="tools" hidden>
+        <button type="button" class="tool" id="graphToolBtn" aria-expanded="false" aria-controls="graphPanel">▦ 그래프 도구</button>
+        <button type="button" class="tool" id="refToolBtn" aria-expanded="false" aria-controls="refPanel">ƒ 참조표</button>
+        <span class="tool-note" id="toolNote">오프라인 · 기기 안 계산</span>
+      </div>
+
+      <div class="tool-panel" id="graphPanel" hidden aria-label="그래프 도구">
+        <div class="tool-panel-head">
+          <strong>함수 그래프 (자체 구현)</strong>
+          <button type="button" class="btn-small" id="graphClose">닫기</button>
+        </div>
+        <div class="graph-controls">
+          <label for="graphInput">y =</label>
+          <input id="graphInput" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="예: x^2-6x+5">
+          <button type="button" class="btn-small is-primary" id="graphDraw">그리기</button>
+        </div>
+        <div class="graph-hint" id="graphHint">문항에 그래프가 도움이 되면 식을 바로 넣어 볼 수 있습니다.</div>
+        <p class="graph-error" id="graphError" role="alert" hidden></p>
+        <div class="graph-stage">
+          <svg id="graphSvg" viewBox="0 0 640 360" role="img" aria-label="함수 그래프"><g id="graphLayer"></g></svg>
+        </div>
+        <div class="graph-foot">
+          <label class="graph-range">x 범위
+            <input id="graphXmin" type="text" inputmode="decimal" value="-10" aria-label="x 최솟값">
+            <span>~</span>
+            <input id="graphXmax" type="text" inputmode="decimal" value="10" aria-label="x 최댓값">
+          </label>
+          <span class="graph-tools-note">허용: 숫자, x, pi, e, + − × ÷ ^, 괄호, sin·cos·tan·sqrt·abs·ln·log·exp·floor·round</span>
+        </div>
+        <p class="tool-disclaimer">이 도구는 시험 화면에 제공되는 그래프 도구를 재현한 것이 아닙니다. 외부 라이브러리·CDN 호출 없이 이 화면 안의 파서로만 그립니다.</p>
+      </div>
+
+      <div class="tool-panel" id="refPanel" hidden aria-label="참조표">
+        <div class="tool-panel-head">
+          <strong>수학 참조표 (자체 정리)</strong>
+          <span class="ref-count">24개 · 영역별 · 스크롤</span>
+          <button type="button" class="btn-small" id="refClose">닫기</button>
+        </div>
+        <div class="ref-body" id="refBody"></div>
+        <p class="tool-disclaimer" id="refAttribution"></p>
+      </div>
+
+      <p class="stem" id="stem"></p>
+
+      <div class="choices" id="choices" role="group" aria-label="답안 선택지"></div>
+
+      <div class="spr" id="spr" hidden>
+        <label for="sprInput">답 입력 (주관식)</label>
+        <input id="sprInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="예: 5">
+      </div>
+      <p class="spr-note" id="sprHint" hidden>분수(예: 3/4)나 소수(예: 0.75)로 답할 수 있습니다.</p>
+
+      <p class="pace-line" id="paceLine" hidden></p>
+      <p class="placeholder-note" id="placeholderNote" hidden>
+        이 번호의 문항은 이 진단에 아직 들어 있지 않습니다. 화면 전환·소거·표시·문항 목록 동작을 확인하는 자리입니다.
+      </p>
+    </section>
+  </div>
+
+  <div class="nav-panel" id="navPanel" hidden>
+    <div class="nav-head">
+      <span class="nav-title">문항 목록</span>
+      <span class="nav-legend">
+        <span class="legend-item"><span class="dot answered"></span>답변함</span>
+        <span class="legend-item"><span class="dot flagged"></span>표시함</span>
+        <span class="legend-item"><span class="dot current"></span>현재 문항</span>
+        <span class="legend-item"><span class="dot slow"></span>시간이 더 걸린 문항</span>
+      </span>
+    </div>
+    <div class="nav-grid" id="navGrid"></div>
+  </div>
+
+  <footer class="bottombar">
+    <div class="bb-left">
+      <span>답변 <b id="answeredCount">0</b> / <span id="totalCount">4</span></span>
+      <span>표시 <b id="flagCount">0</b></span>
+      <span>소거 <b id="elimCount">0</b></span>
+    </div>
+    <div class="bb-right">
+      <button type="button" id="navToggle" class="btn" aria-expanded="false" aria-controls="navPanel">문항 목록</button>
+      <button type="button" id="prevBtn" class="btn">Back</button>
+      <button type="button" id="nextBtn" class="btn">Next</button>
+      <button type="button" id="submitBtn" class="btn btn-primary" title="이 모듈을 제출합니다. 모듈 1이면 모듈 2 난도를 배정합니다.">모듈 제출</button>
+    </div>
+  </footer>
+</main>
+
+<!-- ================= 모듈 전환 (적응형 배정 안내) ================= -->
+<div class="overlay" id="transitionOverlay" hidden>
+  <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="transitionTitle" tabindex="-1" id="transitionCard">
+    <p class="overlay-kicker" id="transitionKicker">Module 2 배정</p>
+    <h2 id="transitionTitle">다음 모듈을 준비합니다</h2>
+    <p class="overlay-body" id="transitionBody"></p>
+    <ul class="overlay-list" id="transitionList"></ul>
+    <p class="overlay-note" id="transitionNote"></p>
+    <div class="overlay-actions">
+      <button type="button" class="btn btn-primary" id="transitionGo">계속</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 화면 2: 채점 결과 ================= -->
+<main id="screen-result" class="screen" hidden aria-label="채점 결과 화면">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">V</span>
+      <span class="brand-text">
+        <span class="brand-name">VERTEX EDUCATION</span>
+        <span class="brand-sub">Digital SAT · 진단 결과</span>
+      </span>
+    </div>
+    <div class="topbar-right">
+      <span class="module-current">결정론적 채점 · AI 미개입</span>
+      <button type="button" id="backToExam" class="btn">응시 화면으로</button>
+    </div>
+  </header>
+
+  <div class="result-body">
+    <div class="result-inner">
+
+      <section class="card" id="scoreCard">
+        <div class="card-head">
+          <h2>추정 점수 (1600점 만점)</h2>
+          <span class="card-sub">자체 모델 · 응시한 샘플 문항 기준</span>
+        </div>
+        <div class="score-grid">
+          <div class="score-total">
+            <span class="label">TOTAL</span>
+            <div class="value"><span class="num" id="scoreTotal">—</span><span class="of"> / 1600</span></div>
+          </div>
+          <div class="score-sec">
+            <span class="label">Reading &amp; Writing</span>
+            <div class="value"><span class="num" id="scoreRw">—</span><span> / 800</span></div>
+            <div class="raw" id="scoreRwRaw">—</div>
+          </div>
+          <div class="score-sec">
+            <span class="label">Math</span>
+            <div class="value"><span class="num" id="scoreMath">—</span><span> / 800</span></div>
+            <div class="raw" id="scoreMathRaw">—</div>
+          </div>
+        </div>
+        <p class="estimate-warn">
+          <strong>Vertex 자체 모델 추정치, 실제 시험과 다를 수 있음</strong>
+          <span class="en">Vertex internal model estimate — may differ from official SAT scores</span>
+        </p>
+        <p class="note">
+          응시한 샘플 문항의 정답률을 자체 모델로 환산한 <b>참고값</b>입니다. 공식 점수가 아니며,
+          공식 점수 예측 정확도를 주장하지 않습니다. 모델 버전 <span id="scoreModelVersion">—</span>.
+        </p>
+      </section>
+
+      <section class="card" id="actualCard">
+        <div class="card-head">
+          <h2>이번 응시에서 실제로 채점한 것</h2>
+          <span class="card-sub" id="actualScope">샘플 문항 20개 · 실제 입력 답안 · 원점수</span>
+        </div>
+        <p class="actual-total" id="actualTotal">—</p>
+        <div class="actual-grid" id="actualGrid"></div>
+        <p class="note">
+          응시 화면에서 실제로 입력한 답으로 <b>자체 제작 샘플 문항</b>만 채점한 원점수입니다.
+          위 추정 점수는 이 원점수의 정답률을 자체 모델로 환산한 값입니다.
+        </p>
+      </section>
+
+      <section class="card" id="routeCard">
+        <div class="card-head">
+          <h2>모듈 2 난이도 배정</h2>
+          <span class="card-sub">내부 난이도 모형 · 공식 규칙 아님</span>
+        </div>
+        <div class="route-grid" id="routeGrid"></div>
+        <p class="note">
+          이 화면의 배정은 모듈 1 정답 수에 따라 모듈 2 난이도가 달라지는 구조만 재현한 <b>내부 난이도 모형</b>의
+          결과입니다. 공식 배정 규칙과 같다고 주장하지 않습니다.
+        </p>
+      </section>
+
+      <section class="card" id="paceCard">
+        <div class="card-head">
+          <h2>페이스메이커</h2>
+          <span class="card-sub">문항별 소요 시간 · 기기 안에서만 계산</span>
+        </div>
+        <div class="pace-grid" id="paceGrid"></div>
+        <p class="note">
+          '시간이 더 걸린 문항'은 공개된 시험 구성에서 산출한 평균 문항 시간(R&amp;W ≈ 71초, Math ≈ 95초)의
+          1.5배를 넘긴 문항입니다. <b>내부 코칭 기준</b>이라 공식 규정값이 아니며,
+          시간 기록은 서버로 보내지 않고 저장하지도 않습니다.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>영역별 정확도</h2>
+          <span class="card-sub">문항 수가 적은 영역은 해석 주의</span>
+        </div>
+        <div class="skill-list" id="skillList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>4단계 소크라테스식 오답 튜터링</h2>
+          <span class="card-sub">예시 힌트 · 근거 문장 하이라이트</span>
+        </div>
+        <div class="tutor-grid">
+          <div class="q-preview">
+            <p class="who" id="tutorWho">대상 문항 · R&amp;W Module 1 · Question 1</p>
+            <p class="passage" id="tutorPassage"></p>
+            <p class="stem" id="tutorStem"></p>
+            <div id="tutorChoices"></div>
+            <p class="evidence-line" id="tutorEvidence" hidden></p>
+          </div>
+
+          <div class="steps" id="steps">
+            <div class="step" data-step="1" data-locked="false">
+              <div class="step-head">
+                <span class="step-num">1</span>
+                <span class="step-title">무엇을 보고 판단했나</span>
+              </div>
+              <div class="step-body">
+                첫 문장은 <b>교체 사실</b>, 둘째 문장은 <b>좋아진 점</b>(조용함·배기가스 없음·전기료 1/3),
+                셋째 문장은 <b>대가</b>(90분마다 충전 → 하루 2회 감소)를 말합니다.
+                <span class="ask">세 문장을 한 문장으로 묶으면 무엇이 남나요?</span>
+              </div>
+              <div class="step-actions">
+                <button type="button" class="btn-small is-primary" data-reveal="2">다음 단계 열기</button>
+              </div>
+            </div>
+
+            <div class="step" data-step="2" data-locked="true">
+              <div class="step-head">
+                <span class="step-num">2</span>
+                <span class="step-title">근거 문장에 표시하기</span>
+              </div>
+              <div class="step-body" hidden>
+                “좋아진 점만 고른 선택지는 글의 절반만 덮습니다.” 지문에서 <b>대가를 말한 문장</b>을 찾아
+                표시해 보세요. <button type="button" class="btn-link" id="showEvidence">근거 문장 보기</button>
+                <span class="ask">그 문장이 없으면 선택지 B는 여전히 맞나요?</span>
+              </div>
+              <div class="step-actions" hidden>
+                <button type="button" class="btn-small is-primary" data-reveal="3">다음 단계 열기</button>
+              </div>
+            </div>
+
+            <div class="step" data-step="3" data-locked="true">
+              <div class="step-head">
+                <span class="step-num">3</span>
+                <span class="step-title">오답 선택지를 지우기</span>
+              </div>
+              <div class="step-body" hidden>
+                A는 좋아진 점만 말해 절반만 덮고, C는 지문에 없는 “반대”를 넣었고, D는 추가 구매 계획을
+                지어냈습니다. <span class="ask">각 오답이 지문의 어느 부분과 어긋나는지 한 줄씩 적어 보세요.</span>
+              </div>
+              <div class="step-actions" hidden>
+                <button type="button" class="btn-small is-primary" data-reveal="4">다음 단계 열기</button>
+              </div>
+            </div>
+
+            <div class="step" data-step="4" data-locked="true">
+              <div class="step-head">
+                <span class="step-num">4</span>
+                <span class="step-title">같은 유형으로 재확인</span>
+              </div>
+              <div class="step-body" hidden>
+                주요 내용(main idea) 유형을 다시 풉니다. 답을 고르기 전에 <b>“지문 전체를 덮는 문장인가”</b>를
+                소리 내어 확인하고, 그 판단 근거를 한 줄로 적습니다. 두 문항 모두 맞히면 이 단계는 완료입니다.
+              </div>
+              <div class="step-actions" hidden>
+                <button type="button" class="btn-small" disabled>유사 문항 연결은 준비 중입니다</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="answer-reveal">
+          <button type="button" id="revealAnswerBtn" class="btn-small" aria-pressed="false" aria-describedby="revealNote" disabled>정답 보기 (4단계 이후)</button>
+          <p class="hint-line" id="revealNote">
+            질문 중심 학습 모드입니다. 정답은 1~4단계를 모두 연 뒤 <b>‘정답 보기’</b>를 눌렀을 때만 표시됩니다.
+          </p>
+        </div>
+
+        <p class="note">
+          위 4단계는 예시 문구입니다. 실제 연동 시에는 같은 4단계 틀에 문항별 힌트가 붙고,
+          <b>점수는 이 힌트와 분리해 결정론적 채점기가 계산</b>합니다. 힌트는 정답을 먼저 말하지 않습니다.
+        </p>
+      </section>
+
+      <section class="card" id="reportCard">
+        <div class="card-head">
+          <h2>간이 결과 리포트</h2>
+          <span class="card-sub">추정 점수 · 영역별 강점과 약점 · 다음 단계</span>
+        </div>
+        <p class="report-lede">
+          이 결과를 이메일로 받아 볼 수 있습니다. 아래에서 미리보기를 먼저 확인하고,
+          원할 때만 주소를 남겨 주세요.
+        </p>
+
+        <form id="reportForm" class="report-form" novalidate>
+          <div class="field">
+            <label for="reportEmail">이메일 주소</label>
+            <input id="reportEmail" name="email" type="email" inputmode="email" autocomplete="email"
+                   spellcheck="false" placeholder="name@example.com" aria-describedby="reportEmailHelp">
+            <p class="help" id="reportEmailHelp">리포트를 받을 주소 하나만 적어 주세요. 다른 목적으로 쓰지 않습니다.</p>
+          </div>
+
+          <div class="consent-box">
+            <label class="consent-head" for="consentCheck">
+              <input type="checkbox" id="consentCheck" name="consent" aria-describedby="consentText">
+              <span>개인정보 수집·이용에 동의합니다 (필수)</span>
+            </label>
+            <p class="consent-text" id="consentText">
+              수집 항목: 이메일 주소, 이번 진단의 추정 점수와 영역별 결과. 이용 목적: 간이 결과 리포트 발송 및 학습 안내.
+              보유 기간: <b>목적 달성 또는 수집 후 12개월 중 먼저 도래하는 시점</b>에 파기합니다.
+              동의 철회: 언제든지 요청할 수 있고, <b>철회 요청은 72시간 이내에 처리</b>합니다.
+              본 동의는 <b>베트남 개인정보보호법 91/2025/QH15</b>의 요구를 반영한 것입니다.
+            </p>
+          </div>
+
+          <p class="form-error" id="reportError" role="alert" hidden></p>
+
+          <div class="report-actions">
+            <button type="submit" class="btn btn-primary" id="reportPreviewBtn">리포트 미리보기</button>
+            <span class="help">동의에 체크하지 않으면 미리보기를 열 수 없습니다.</span>
+          </div>
+        </form>
+
+        <div class="report-preview" id="reportPreview" hidden aria-live="polite">
+          <div class="report-preview-head">
+            <strong>리포트 미리보기</strong>
+            <span id="reportPreviewTo"></span>
+          </div>
+          <div class="report-score">
+            <span class="num" id="reportScoreTotal">—</span>
+            <span class="of">/ 1600</span>
+            <span class="sections" id="reportScoreSections">—</span>
+          </div>
+          <p class="estimate-warn compact">
+            <strong>Vertex 자체 모델 추정치, 실제 시험과 다를 수 있음</strong>
+            <span class="en">Vertex internal model estimate — may differ from official SAT scores</span>
+          </p>
+          <div class="report-body" id="reportBody"></div>
+          <p class="note">
+            위 내용은 화면에서 확인하는 미리보기입니다. 실제 이메일 발송은 아직 연결되어 있지 않아
+            주소를 적어도 메일이 가지 않습니다.
+          </p>
+        </div>
+      </section>
+
+      <section class="banner">
+        <div>
+          <h2>Vertex Compass 입시 연계</h2>
+          <p id="bannerCopy">
+            이 결과의 약한 영역을 바탕으로 학습 계획 상담을 이어갈 수 있습니다.
+          </p>
+        </div>
+        <button type="button" class="btn-light" id="bannerBtn">결과 리포트 보기</button>
+      </section>
+
+      <section class="card limits">
+        <div class="card-head">
+          <h2>이 진단의 범위</h2>
+          <span class="card-sub">짧은 샘플 응시로 보는 참고 결과</span>
+        </div>
+        <ul>
+          <li>이 화면은 <b>모듈당 자체 제작 4문항(모듈 2는 3문항)</b>으로 구성한 축소판입니다. 실제 시험의 문항 수·시간·구성과 다릅니다.</li>
+          <li>화면 구성(타이머·소거·문항 목록·참조표)은 이 진단을 위해 자체 제작한 것이며, 실제 시험 화면과 같다고 주장하지 않습니다.</li>
+          <li>그래프 도구와 참조표는 이 화면 안에서만 동작합니다. 실제 시험 화면의 도구를 그대로 재현한 것이 아닙니다.</li>
+          <li>추정 점수(1600점 만점)는 응시 문항 정답률을 자체 모델로 환산한 값입니다. 공식 점수가 아닙니다.</li>
+          <li>4단계 튜터링은 예시 문구이고, 정식 학부모용 진단 리포트는 이번 버전에 들어 있지 않습니다.</li>
+          <li>답안·소요 시간은 기기 안에서만 처리하며, 이메일을 남기지 않으면 서버로 보내지 않습니다.</li>
+        </ul>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<noscript>
+  <p style="padding:20px;font-size:14px">이 미리보기는 화면 전환에 JavaScript를 사용합니다. 스크립트를 켜면 두 화면을 모두 볼 수 있습니다.</p>
+</noscript>
+
+<script src="lib/scoring.js"></script>
+<script src="lib/items.js"></script>
+<script src="lib/routing.js"></script>
+<script src="lib/pace.js"></script>
+<script src="lib/graph.js"></script>
+<script src="lib/reference.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var itemsApi = window.VXItems;
+  var scoring = window.VXScoring;
+  var routing = window.VXRouting;
+  var pace = window.VXPace;
+  var graph = window.VXGraph;
+  var reference = window.VXReference;
+
+  var STAGES = itemsApi.STAGES;
+  var STAGE_INDEX = {};
+  STAGES.forEach(function (s, i) { STAGE_INDEX[s.key] = i; });
+
+  var state = {
+    stage: STAGES[0].key,
+    tier: { rw: null, math: null },
+    index: 0,
+    answers: {},
+    eliminated: {},
+    flagged: {},
+    timerVisible: true,
+    remaining: STAGES[0].minutes * 60,
+    timing: {},
+    moduleResults: {},
+    demo: false
+  };
+
+  var frozen = /[?&]freeze=1/.test(location.search);
+  var startedAt = null;   // 현재 문항에 들어온 시각(ms)
+  var currentId = null;
+
+  var els = {
+    exam: document.getElementById('screen-exam'),
+    result: document.getElementById('screen-result'),
+    passage: document.getElementById('passage'),
+    passageTag: document.getElementById('passageTag'),
+    stem: document.getElementById('stem'),
+    choices: document.getElementById('choices'),
+    spr: document.getElementById('spr'),
+    sprInput: document.getElementById('sprInput'),
+    sprHint: document.getElementById('sprHint'),
+    placeholderNote: document.getElementById('placeholderNote'),
+    paceLine: document.getElementById('paceLine'),
+    tools: document.getElementById('tools'),
+    qCount: document.getElementById('qCount'),
+    flagBtn: document.getElementById('flagBtn'),
+    timer: document.getElementById('timer'),
+    timerToggle: document.getElementById('timerToggle'),
+    moduleCurrent: document.getElementById('moduleCurrent'),
+    stagePhase: document.getElementById('stagePhase'),
+    answeredCount: document.getElementById('answeredCount'),
+    totalCount: document.getElementById('totalCount'),
+    flagCount: document.getElementById('flagCount'),
+    elimCount: document.getElementById('elimCount'),
+    prevBtn: document.getElementById('prevBtn'),
+    nextBtn: document.getElementById('nextBtn'),
+    submitBtn: document.getElementById('submitBtn'),
+    navToggle: document.getElementById('navToggle'),
+    navPanel: document.getElementById('navPanel'),
+    navGrid: document.getElementById('navGrid'),
+    examBody: document.getElementById('examMain'),
+    overlay: document.getElementById('transitionOverlay'),
+    overlayCard: document.getElementById('transitionCard'),
+    overlayKicker: document.getElementById('transitionKicker'),
+    overlayTitle: document.getElementById('transitionTitle'),
+    overlayBody: document.getElementById('transitionBody'),
+    overlayList: document.getElementById('transitionList'),
+    overlayNote: document.getElementById('transitionNote'),
+    overlayGo: document.getElementById('transitionGo'),
+    graphPanel: document.getElementById('graphPanel'),
+    refPanel: document.getElementById('refPanel'),
+    graphToolBtn: document.getElementById('graphToolBtn'),
+    refToolBtn: document.getElementById('refToolBtn'),
+    scoreTotal: document.getElementById('scoreTotal'),
+    scoreRw: document.getElementById('scoreRw'),
+    scoreMath: document.getElementById('scoreMath'),
+    scoreRwRaw: document.getElementById('scoreRwRaw'),
+    scoreMathRaw: document.getElementById('scoreMathRaw'),
+    scoreModelVersion: document.getElementById('scoreModelVersion'),
+    reportForm: document.getElementById('reportForm'),
+    reportEmail: document.getElementById('reportEmail'),
+    consentCheck: document.getElementById('consentCheck'),
+    reportError: document.getElementById('reportError'),
+    reportPreview: document.getElementById('reportPreview'),
+    reportPreviewTo: document.getElementById('reportPreviewTo'),
+    reportScoreTotal: document.getElementById('reportScoreTotal'),
+    reportScoreSections: document.getElementById('reportScoreSections'),
+    reportBody: document.getElementById('reportBody')
+  };
+
+  function stageMeta() { return STAGES[STAGE_INDEX[state.stage]]; }
+  function section() { return stageMeta().section; }
+  function isModule2() { return stageMeta().phase % 2 === 0; }
+
+  function items() {
+    // 모듈 2는 배정 난도 3문항만 — 판정·선택은 lib/items.js displayItems() 한 곳에서 한다.
+    return itemsApi.displayItems(state.stage, state.tier);
+  }
+  function currentItem() { return items()[state.index]; }
+
+  function answerFor(id) {
+    return Object.prototype.hasOwnProperty.call(state.answers, id) ? state.answers[id] : '';
+  }
+
+  function formatTime(sec) {
+    var s = Math.max(0, sec);
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  /* ---------- 문항별 소요 시간 (기기 안에서만) ---------- */
+  function stampExit() {
+    if (!currentId || startedAt === null) return;
+    var sec = (Date.now() - startedAt) / 1000;
+    if (sec < 0) sec = 0;
+    state.timing[currentId] = (state.timing[currentId] || 0) + sec;
+  }
+  function stampEnter(id) {
+    currentId = id;
+    startedAt = Date.now();
+  }
+  function commitTiming() {
+    stampExit();
+    startedAt = null;
+  }
+
+  function renderTimer() {
+    els.timer.textContent = formatTime(state.remaining);
+    els.timer.setAttribute('data-state', state.remaining <= 300 ? 'warning' : 'normal');
+    els.timerToggle.setAttribute('aria-pressed', String(!state.timerVisible));
+    els.timerToggle.textContent = state.timerVisible ? 'Hide' : 'Show';
+    els.timer.style.visibility = state.timerVisible ? 'visible' : 'hidden';
+  }
+
+  function renderPassage(item) {
+    var content = item && (item.passage ? item : null);
+    els.passageTag.textContent = itemsApi.TAG;
+    if (section() === 'math') {
+      els.passage.className = 'passage-empty';
+      els.passage.textContent = 'Math 모듈은 지문 없이 문항과 도구만 표시합니다.';
+      return;
+    }
+    if (content) {
+      els.passage.className = 'passage';
+      els.passage.textContent = item.passage;
+    } else {
+      els.passage.className = 'passage-empty';
+      els.passage.textContent = '이 번호는 지문 없이 문항만 표시되는 자리표시입니다.';
+    }
+  }
+
+  function renderQuestion(item) {
+    var meta = stageMeta();
+    els.qCount.textContent = 'Question ' + (state.index + 1) + ' of ' + items().length;
+    els.flagBtn.setAttribute('aria-pressed', String(!!state.flagged[item.id]));
+    els.tools.hidden = meta.section !== 'math';
+    els.placeholderNote.hidden = true;
+
+    els.choices.hidden = item.type !== 'mc';
+    els.spr.hidden = item.type !== 'spr';
+    els.sprHint.hidden = item.type !== 'spr';
+    els.stem.textContent = item.stem;
+
+    if (item.type === 'mc') {
+      var frag = document.createDocumentFragment();
+      item.choices.forEach(function (choice) {
+        var row = document.createElement('div');
+        row.className = 'choice-row';
+        row.dataset.key = choice.k;
+
+        var label = document.createElement('label');
+        label.className = 'choice';
+
+        var input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'answer-' + item.id;
+        input.value = choice.k;
+        input.checked = answerFor(item.id) === choice.k;
+
+        var badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = choice.k;
+
+        var text = document.createElement('span');
+        text.className = 'choice-text';
+        text.textContent = choice.t;
+
+        label.appendChild(input);
+        label.appendChild(badge);
+        label.appendChild(text);
+        label.addEventListener('change', function () { setAnswer(item.id, choice.k); });
+
+        var elim = document.createElement('button');
+        elim.type = 'button';
+        elim.className = 'elim';
+        elim.textContent = '✕';
+        elim.setAttribute('aria-label', choice.k + ' 선택지 소거');
+        elim.title = '이 선택지 소거';
+        elim.setAttribute('aria-pressed', String(!!(state.eliminated[item.id] || {})[choice.k]));
+        elim.addEventListener('click', function () { toggleEliminated(item.id, choice.k); });
+
+        row.appendChild(label);
+        row.appendChild(elim);
+        if (answerFor(item.id) === choice.k) row.classList.add('is-selected');
+        if ((state.eliminated[item.id] || {})[choice.k]) row.classList.add('is-eliminated');
+        frag.appendChild(row);
+      });
+      els.choices.innerHTML = '';
+      els.choices.appendChild(frag);
+    } else {
+      els.sprInput.value = answerFor(item.id);
+    }
+
+    // 문항에 graphHint가 있으면 도구 입력창에 미리 넣어 둔다(자동 실행은 하지 않는다).
+    if (item.graphHint) {
+      document.getElementById('graphInput').value = item.graphHint;
+      document.getElementById('graphHint').textContent = '이 문항은 그래프로 확인할 수 있습니다: y = ' + item.graphHint;
+    } else {
+      document.getElementById('graphHint').textContent = '식을 입력하면 그래프를 그립니다 (예: x^2-6x+5).';
+    }
+
+    renderPaceLine(item);
+  }
+
+  function renderPaceLine(item) {
+    var target = pace.targetSec(section());
+    var sec = Math.round(state.timing[item.id] || 0);
+    if (!sec) { els.paceLine.hidden = true; return; }
+    var limit = pace.slowLimitSec(section());
+    var text = '이 문항 체류 ' + sec + '초 · 기준 평균 ' + Math.round(target) + '초';
+    if (sec > limit) text += ' (시간이 더 걸린 문항 · 기준 ' + limit + '초 초과)';
+    els.paceLine.textContent = text;
+    els.paceLine.hidden = false;
+    els.paceLine.dataset.state = sec > limit ? 'slow' : 'ok';
+  }
+
+  function setAnswer(id, value) {
+    state.answers[id] = value;
+    var item = currentItem();
+    if (item && item.id === id && item.type === 'mc') {
+      var rows = els.choices.querySelectorAll('.choice-row');
+      Array.prototype.forEach.call(rows, function (row) {
+        row.classList.toggle('is-selected', row.dataset.key === value);
+      });
+    }
+    renderStatus();
+  }
+
+  function toggleEliminated(id, key) {
+    var map = state.eliminated[id] || (state.eliminated[id] = {});
+    map[key] = !map[key];
+    var item = currentItem();
+    if (item && item.id === id) {
+      var rows = els.choices.querySelectorAll('.choice-row');
+      Array.prototype.forEach.call(rows, function (row) {
+        if (row.dataset.key === key) row.classList.toggle('is-eliminated', !!map[key]);
+      });
+      var btn = els.choices.querySelector('.choice-row[data-key="' + key + '"] .elim');
+      if (btn) btn.setAttribute('aria-pressed', String(!!map[key]));
+    }
+    renderStatus();
+  }
+
+  function renderStatus() {
+    var list = items();
+    var answered = list.filter(function (it) { return answerFor(it.id) !== ''; }).length;
+    var flagged = list.filter(function (it) { return !!state.flagged[it.id]; }).length;
+    var eliminated = 0;
+    Object.keys(state.eliminated).forEach(function (id) {
+      if (id.indexOf(state.stage + '-') !== 0) return;
+      Object.keys(state.eliminated[id]).forEach(function (k) { if (state.eliminated[id][k]) eliminated++; });
+    });
+    els.answeredCount.textContent = String(answered);
+    els.totalCount.textContent = String(list.length);
+    els.flagCount.textContent = String(flagged);
+    els.elimCount.textContent = String(eliminated);
+    els.prevBtn.disabled = state.index === 0;
+    els.nextBtn.disabled = state.index === list.length - 1;
+    els.submitBtn.textContent = isModule2() && stageMeta().section === 'math' ? '결과 보기' : '모듈 제출';
+    renderNav();
+  }
+
+  function renderNav() {
+    var list = items();
+    var limit = pace.slowLimitSec(section());
+    var frag = document.createDocumentFragment();
+    list.forEach(function (it, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'nav-item';
+      b.textContent = String(it.number);
+      b.dataset.answered = String(answerFor(it.id) !== '');
+      b.dataset.flagged = String(!!state.flagged[it.id]);
+      b.dataset.slow = String((state.timing[it.id] || 0) > limit);
+      if (i === state.index) b.setAttribute('aria-current', 'true');
+      b.setAttribute('aria-label', 'Question ' + it.number + (answerFor(it.id) !== '' ? ' · 답변함' : ' · 답변 안 함'));
+      b.addEventListener('click', function () { goTo(i); });
+      frag.appendChild(b);
+    });
+    els.navGrid.innerHTML = '';
+    els.navGrid.appendChild(frag);
+  }
+
+  function render() {
+    var item = currentItem();
+    var meta = stageMeta();
+    els.moduleCurrent.textContent = meta.label + ' · ' + meta.module;
+    els.stagePhase.textContent = meta.phase + ' / 4';
+    els.examBody.classList.toggle('is-math', meta.section === 'math');
+    renderPassage(item);
+    renderQuestion(item);
+    renderStatus();
+    stampEnter(item.id);
+  }
+
+  function goTo(index) {
+    var list = items();
+    if (index < 0 || index >= list.length) return;
+    stampExit();
+    state.index = index;
+    render();
+    var pane = document.querySelector('.pane-question');
+    if (pane && pane.scrollTo) pane.scrollTo({ top: 0, behavior: 'instant' in pane ? 'instant' : 'auto' });
+  }
+
+  function startStage(key) {
+    state.stage = key;
+    state.index = 0;
+    state.remaining = itemsApi.stage(key).minutes * 60;
+    startedAt = null;
+    currentId = null;
+    renderTimer();
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 도구: 그래프 · 참조표 ---------- */
+  var NS = 'http://www.w3.org/2000/svg';
+  function drawGraph() {
+    var src = document.getElementById('graphInput').value;
+    var errEl = document.getElementById('graphError');
+    var layer = document.getElementById('graphLayer');
+    var xmin = Number(document.getElementById('graphXmin').value);
+    var xmax = Number(document.getElementById('graphXmax').value);
+    var res = graph.sample(src, xmin, xmax, 480);
+    layer.textContent = '';
+    if (!res.ok) {
+      errEl.hidden = false;
+      errEl.textContent = '수식을 그릴 수 없습니다: ' + res.error;
+      return;
+    }
+    errEl.hidden = true;
+    // y 범위: 표본값의 5~95퍼센타일로 잡아 점근선·급등값이 화면을 덮지 않게 한다.
+    var ys = res.points.map(function (p) { return p.y; }).sort(function (a, b) { return a - b; });
+    if (!ys.length) { errEl.hidden = false; errEl.textContent = '표시할 수 있는 값이 없습니다.'; return; }
+    var lo = ys[Math.floor(ys.length * 0.05)];
+    var hi = ys[Math.min(ys.length - 1, Math.floor(ys.length * 0.95))];
+    if (!(hi > lo)) { var c = (hi + lo) / 2 || 0; lo = c - 1; hi = c + 1; }
+    var pad = (hi - lo) * 0.15;
+    lo -= pad; hi += pad;
+    var W = 640, H = 360;
+    var sx = function (x) { return ((x - xmin) / (xmax - xmin)) * W; };
+    var sy = function (y) { return H - ((y - lo) / (hi - lo)) * H; };
+
+    function add(tag, attrs, text) {
+      var el = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+      if (text !== undefined) el.textContent = text;
+      layer.appendChild(el);
+      return el;
+    }
+    // 축
+    add('line', { x1: 0, y1: sy(0), x2: W, y2: sy(0), stroke: '#9aa3ae', 'stroke-width': 1 });
+    add('line', { x1: sx(0), y1: 0, x2: sx(0), y2: H, stroke: '#9aa3ae', 'stroke-width': 1 });
+    add('text', { x: W - 6, y: sy(0) - 6, 'text-anchor': 'end', 'font-size': 12, fill: '#5c6570' }, 'x');
+    add('text', { x: sx(0) + 6, y: 14, 'font-size': 12, fill: '#5c6570' }, 'y');
+    // 곡선: 유한값 구간을 선으로 잇는다. 표본 사이 간격이 큰 곳(점근선)은 끊는다.
+    var d = '';
+    var prev = null;
+    res.points.forEach(function (p) {
+      var px = sx(p.x), py = sy(p.y);
+      if (py < -H || py > 2 * H) { prev = null; return; }
+      if (!prev) d += 'M' + px.toFixed(1) + ' ' + py.toFixed(1);
+      else d += 'L' + px.toFixed(1) + ' ' + py.toFixed(1);
+      prev = p;
+    });
+    if (d) add('path', { d: d, fill: 'none', stroke: '#1f6feb', 'stroke-width': 2.2 });
+    add('text', { x: 8, y: 352, 'font-size': 11, fill: '#6b7280' },
+      'x: ' + xmin + ' ~ ' + xmax + ' · y: ' + lo.toFixed(2) + ' ~ ' + hi.toFixed(2) + (res.skipped ? ' · 제외 ' + res.skipped + '점' : ''));
+  }
+
+  function renderReference() {
+    var body = document.getElementById('refBody');
+    body.innerHTML = '';
+    reference.byDomain().forEach(function (group) {
+      var h = document.createElement('h3');
+      h.textContent = group.domain;
+      body.appendChild(h);
+      var ul = document.createElement('ul');
+      group.entries.forEach(function (e) {
+        var li = document.createElement('li');
+        var strong = document.createElement('strong');
+        strong.textContent = e.n + '. ' + e.title;
+        li.appendChild(strong);
+        var code = document.createElement('span');
+        code.className = 'ref-formula';
+        code.textContent = e.formulas.join('  |  ');
+        li.appendChild(code);
+        if (e.note) {
+          var note = document.createElement('span');
+          note.className = 'ref-note';
+          note.textContent = e.note;
+          li.appendChild(note);
+        }
+        ul.appendChild(li);
+      });
+      body.appendChild(ul);
+    });
+    document.getElementById('refAttribution').textContent = reference.SOURCE_NOTE;
+  }
+
+  /* ---------- 이벤트 ---------- */
+  els.timerToggle.addEventListener('click', function () {
+    state.timerVisible = !state.timerVisible;
+    renderTimer();
+  });
+
+  els.flagBtn.addEventListener('click', function () {
+    var id = currentItem().id;
+    state.flagged[id] = !state.flagged[id];
+    els.flagBtn.setAttribute('aria-pressed', String(!!state.flagged[id]));
+    renderStatus();
+  });
+
+  els.prevBtn.addEventListener('click', function () { goTo(state.index - 1); });
+  els.nextBtn.addEventListener('click', function () { goTo(state.index + 1); });
+
+  els.navToggle.addEventListener('click', function () {
+    var open = els.navPanel.hidden;
+    els.navPanel.hidden = !open;
+    els.navToggle.setAttribute('aria-expanded', String(open));
+    if (open) revealNavPanel();
+  });
+
+  function revealNavPanel() {
+    var bar = document.querySelector('.bottombar');
+    var barH = bar ? bar.getBoundingClientRect().height : 0;
+    var rect = els.navPanel.getBoundingClientRect();
+    var viewBottom = window.innerHeight - barH - 12;
+    if (rect.bottom > viewBottom) {
+      window.scrollBy({ top: rect.bottom - viewBottom, behavior: 'smooth' });
+    }
+  }
+
+  els.sprInput.addEventListener('input', function () {
+    state.answers[currentItem().id] = els.sprInput.value;
+    renderStatus();
+  });
+
+  els.graphToolBtn.addEventListener('click', function () {
+    var open = els.graphPanel.hidden;
+    els.graphPanel.hidden = !open;
+    els.graphToolBtn.setAttribute('aria-expanded', String(open));
+    if (open) { els.refPanel.hidden = true; document.getElementById('refToolBtn').setAttribute('aria-expanded', 'false'); }
+  });
+  document.getElementById('graphClose').addEventListener('click', function () {
+    els.graphPanel.hidden = true;
+    els.graphToolBtn.setAttribute('aria-expanded', 'false');
+  });
+  document.getElementById('graphDraw').addEventListener('click', drawGraph);
+  document.getElementById('graphInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); drawGraph(); }
+  });
+  els.refToolBtn.addEventListener('click', function () {
+    var open = els.refPanel.hidden;
+    els.refPanel.hidden = !open;
+    els.refToolBtn.setAttribute('aria-expanded', String(open));
+    if (open) { els.graphPanel.hidden = true; els.graphToolBtn.setAttribute('aria-expanded', 'false'); renderReference(); }
+  });
+  document.getElementById('refClose').addEventListener('click', function () {
+    els.refPanel.hidden = true;
+    els.refToolBtn.setAttribute('aria-expanded', 'false');
+  });
+
+  /* ---------- 모듈 제출 → 배정 → 다음 단계 ---------- */
+  var pendingStage = null;
+
+  function gradeStage(key, tier) {
+    // 화면(displayItems)과 채점(scoringItems)이 같은 모듈 2 난도 기본값('easy')을 쓴다.
+    var t = itemsApi.isSecondModule(key) ? (tier || 'easy') : null;
+    return scoring.gradeSection(itemsApi.scoringItems(key, t), state.answers);
+  }
+
+  function showOverlay(opts) {
+    els.overlayKicker.textContent = opts.kicker;
+    els.overlayTitle.textContent = opts.title;
+    els.overlayBody.textContent = opts.body;
+    els.overlayList.innerHTML = '';
+    (opts.list || []).forEach(function (line) {
+      var li = document.createElement('li');
+      li.textContent = line;
+      els.overlayList.appendChild(li);
+    });
+    els.overlayNote.textContent = opts.note || '';
+    els.overlayGo.textContent = opts.goText || '계속';
+    pendingStage = opts.next || null;
+    els.overlay.hidden = false;
+    els.overlayCard.focus();
+  }
+
+  function closeOverlay() {
+    els.overlay.hidden = true;
+  }
+
+  els.overlayGo.addEventListener('click', function () {
+    var next = pendingStage;
+    pendingStage = null;
+    closeOverlay();
+    if (next) startStage(next);
+  });
+
+  els.submitBtn.addEventListener('click', function () {
+    commitTiming();
+    var meta = stageMeta();
+
+    if (!isModule2()) {
+      var res = gradeStage(meta.key);
+      var decision = routing.route({ correct: res.raw, total: res.total });
+      state.tier[meta.section] = decision.tier;
+      state.moduleResults[meta.key] = { raw: res.raw, total: res.total, decision: decision };
+      var sectionLabel = meta.section === 'rw' ? 'Reading & Writing' : 'Math';
+      showOverlay({
+        kicker: sectionLabel + ' · 다음 모듈로 이동',
+        title: 'Module 2를 준비합니다',
+        body: routing.describe(decision, sectionLabel),
+        list: [
+          '모듈 1 결과: ' + res.raw + ' / ' + res.total + ' 정답',
+          '이어지는 모듈 2: ' + (decision.tier === 'hard' ? '상위 난이도' : '기본 난이도') + ' 문항',
+          '배정은 이 진단의 내부 난이도 모형으로 정해집니다.'
+        ],
+        note: '모듈 2 문항은 배정된 난도의 자체 제작 샘플 ' + itemsApi.itemsFor(meta.key.replace('-m1', '-m2'), decision.tier).length + '개로 구성됩니다.',
+        goText: 'Module 2 시작',
+        next: STAGES[STAGE_INDEX[meta.key] + 1].key
+      });
+      return;
+    }
+
+    if (meta.key === 'rw-m2') {
+      var rwRes = gradeStage(meta.key, state.tier.rw);
+      state.moduleResults[meta.key] = { raw: rwRes.raw, total: rwRes.total, decision: null };
+      showOverlay({
+        kicker: 'Reading & Writing 종료',
+        title: '10분 휴식 후 Math 섹션으로',
+        body: 'R&W 모듈 2를 제출했습니다. 실제 시험은 섹션 사이에 10분 휴식이 있습니다.',
+        list: ['R&W 모듈 2 결과: ' + rwRes.raw + ' / ' + rwRes.total + ' 정답'],
+        note: '휴식 타이머는 이 프로토타입에 넣지 않았습니다.',
+        goText: 'Math Module 1 시작',
+        next: 'math-m1'
+      });
+      return;
+    }
+
+    // math-m2 → 결과 화면
+    var mathRes = gradeStage(meta.key, state.tier.math);
+    state.moduleResults[meta.key] = { raw: mathRes.raw, total: mathRes.total, decision: null };
+    showResult();
+  });
+
+  document.getElementById('backToExam').addEventListener('click', function () {
+    els.result.hidden = true;
+    els.exam.hidden = false;
+    window.scrollTo(0, 0);
+  });
+
+  if (!frozen) {
+    setInterval(function () {
+      if (state.remaining > 0) state.remaining -= 1;
+      renderTimer();
+    }, 1000);
+  }
+
+  /* ---------- 결과 계산 ---------- */
+  var STATUS_LABEL = { correct: '정답', incorrect: '오답', blank: '무응답', unparsable: '형식 오류', key_error: '키 오류' };
+
+  function stageTier(key) {
+    if (key === 'rw-m2') return state.tier.rw || 'easy';
+    if (key === 'math-m2') return state.tier.math || 'easy';
+    return null;
+  }
+
+  function renderActual() {
+    var rows = [];
+    STAGES.forEach(function (meta) {
+      var tier = stageTier(meta.key);
+      var list = itemsApi.scoringItems(meta.key, tier);
+      var graded = scoring.gradeSection(list, state.answers);
+      list.forEach(function (it, i) {
+        rows.push({ meta: meta, item: it, status: graded.details[i].status });
+      });
+    });
+    var correct = rows.filter(function (r) { return r.status === 'correct'; }).length;
+    var total = rows.length;
+    var pct = total ? Math.round(correct / total * 100) : 0;
+    document.getElementById('actualScope').textContent = '샘플 문항 ' + total + '개 · 실제 입력 답안 · 원점수';
+    document.getElementById('actualTotal').textContent = total + '문항 중 ' + correct + '문항 정답 (' + pct + '%)';
+
+    var grid = document.getElementById('actualGrid');
+    grid.innerHTML = '';
+    rows.forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'actual-row';
+      var whatEl = document.createElement('span');
+      whatEl.className = 'actual-what';
+      whatEl.textContent = (r.meta.section === 'rw' ? 'R&W' : 'Math') + ' ' + r.meta.module.replace('Module ', 'M') + ' Q' + r.item.number;
+      var statusEl = document.createElement('span');
+      statusEl.className = 'actual-status is-' + r.status;
+      statusEl.textContent = STATUS_LABEL[r.status] || r.status;
+      var given = String(answerFor(r.item.id));
+      var givenEl = document.createElement('span');
+      givenEl.className = 'actual-given';
+      givenEl.textContent = given === '' ? '무응답' : (r.status === 'unparsable' ? given + ' (형식 오류)' : given);
+      row.appendChild(whatEl);
+      row.appendChild(statusEl);
+      row.appendChild(givenEl);
+      grid.appendChild(row);
+    });
+    return rows;
+  }
+
+  function renderRoutes() {
+    var grid = document.getElementById('routeGrid');
+    grid.innerHTML = '';
+    [['rw-m1', 'Reading & Writing'], ['math-m1', 'Math']].forEach(function (pair) {
+      var r = state.moduleResults[pair[0]];
+      var cell = document.createElement('div');
+      cell.className = 'route-cell';
+      var h = document.createElement('div');
+      h.className = 'route-head';
+      h.textContent = pair[1];
+      var v = document.createElement('div');
+      v.className = 'route-value';
+      if (r && r.decision) {
+        v.textContent = (r.decision.tier === 'hard' ? '상위 난이도' : '기본 난이도');
+        var sub = document.createElement('span');
+        sub.className = 'route-sub';
+        sub.textContent = '모듈 1 ' + r.raw + ' / ' + r.total + ' 정답';
+        cell.appendChild(h);
+        cell.appendChild(v);
+        cell.appendChild(sub);
+      } else {
+        v.textContent = '미응시';
+        cell.appendChild(h);
+        cell.appendChild(v);
+      }
+      grid.appendChild(cell);
+    });
+  }
+
+  function renderPace() {
+    var grid = document.getElementById('paceGrid');
+    grid.innerHTML = '';
+    STAGES.forEach(function (meta) {
+      var list = itemsApi.scoringItems(meta.key, stageTier(meta.key));
+      var records = list.map(function (it) {
+        return { id: it.id, sec: state.timing[it.id] || 0, answered: answerFor(it.id) !== '', flagged: !!state.flagged[it.id] };
+      });
+      var sum = pace.summarize(meta.section, records);
+      var card = document.createElement('div');
+      card.className = 'pace-cell';
+      var h = document.createElement('div');
+      h.className = 'pace-head';
+      h.textContent = meta.label + ' ' + meta.module;
+      var body = document.createElement('div');
+      body.className = 'pace-body';
+      body.textContent = '총 ' + sum.totalSec + '초 · 평균 ' + sum.avgSec + '초 (기준 ' + sum.targetSec + '초)' +
+        ' · 시간이 더 걸린 문항 ' + sum.slowIds.length + '개' +
+        (sum.skipCandidateIds.length ? ' · 다시 볼 문항 ' + sum.skipCandidateIds.length + '개' : '');
+      card.appendChild(h);
+      card.appendChild(body);
+      if (sum.skipCandidateIds.length) {
+        var s = document.createElement('div');
+        s.className = 'pace-skip';
+        s.textContent = '다시 볼 문항: ' + sum.skipCandidateIds.join(', ');
+        card.appendChild(s);
+      }
+      grid.appendChild(card);
+    });
+    if (state.demo) {
+      var note = document.createElement('p');
+      note.className = 'pace-skip';
+      note.style.color = '#5c6570';
+      note.textContent = '이 화면은 결과를 예시로 보여 주는 경로입니다. 위 시간은 실제 측정값이 아닌 예시 기록입니다.';
+      grid.appendChild(note);
+    }
+  }
+
+  function renderSkills(rows) {
+    var per = {};
+    rows.forEach(function (r) {
+      var key = r.item.skill;
+      if (!per[key]) per[key] = { correct: 0, total: 0 };
+      per[key].total += 1;
+      if (r.status === 'correct') per[key].correct += 1;
+    });
+    var list = document.getElementById('skillList');
+    list.innerHTML = '';
+    var keys = Object.keys(per).sort(function (a, b) {
+      return per[a].correct / per[a].total - per[b].correct / per[b].total;
+    });
+    keys.forEach(function (key) {
+      var pct = Math.round(per[key].correct / per[key].total * 100);
+      var el = document.createElement('div');
+      el.className = 'skill-row';
+      var name = document.createElement('div');
+      name.className = 'skill-name';
+      name.textContent = itemsApi.SKILL_LABEL[key] || key;
+      var meter = document.createElement('div');
+      meter.className = 'meter';
+      meter.setAttribute('aria-hidden', 'true');
+      var fill = document.createElement('span');
+      fill.style.width = pct + '%';
+      meter.appendChild(fill);
+      var count = document.createElement('div');
+      count.className = 'skill-count';
+      count.textContent = per[key].correct + '/' + per[key].total + ' · ' + pct + '%';
+      el.appendChild(name);
+      el.appendChild(meter);
+      el.appendChild(count);
+      list.appendChild(el);
+    });
+    function toEntry(k) {
+      return { key: k, label: itemsApi.SKILL_LABEL[k] || k, correct: per[k].correct, total: per[k].total, pct: Math.round(per[k].correct / per[k].total * 100) };
+    }
+    return { weak: keys.slice(0, 2).map(toEntry), strong: keys.slice(-2).reverse().map(toEntry), all: keys.map(toEntry) };
+  }
+
+  /* ---------- 튜터 (근거 하이라이트) ---------- */
+  var stepState = { open: 1 };
+  var revealState = { shown: false };
+  var TUTOR_ITEM = itemsApi.itemsFor('rw-m1')[0];
+
+  function updateRevealButton() {
+    var btn = document.getElementById('revealAnswerBtn');
+    var unlocked = stepState.open >= 4;
+    btn.disabled = !unlocked || revealState.shown;
+    btn.setAttribute('aria-pressed', String(revealState.shown));
+    btn.textContent = revealState.shown ? '정답 표시됨' : (unlocked ? '정답 보기' : '정답 보기 (4단계 이후)');
+  }
+
+  function renderTutor() {
+    document.getElementById('tutorWho').textContent = '대상 문항 · R&W Module 1 · Question ' + TUTOR_ITEM.number;
+    document.getElementById('tutorPassage').textContent = TUTOR_ITEM.passage;
+    document.getElementById('tutorStem').textContent = TUTOR_ITEM.stem;
+    var box = document.getElementById('tutorChoices');
+    box.innerHTML = '';
+    TUTOR_ITEM.choices.forEach(function (c) {
+      var row = document.createElement('div');
+      row.className = 'pick-row';
+      if (c.k === 'A') row.classList.add('is-picked');
+      if (revealState.shown && c.k === TUTOR_ITEM.answer) row.classList.add('is-answer');
+      var pick = document.createElement('span');
+      pick.className = 'pick';
+      pick.textContent = c.k;
+      var text = document.createElement('span');
+      text.className = 'pick-text';
+      text.textContent = c.t;
+      row.appendChild(pick);
+      row.appendChild(text);
+      if (revealState.shown && c.k === TUTOR_ITEM.answer) {
+        var flag = document.createElement('span');
+        flag.className = 'pick-flag';
+        flag.textContent = '정답';
+        row.appendChild(flag);
+      }
+      box.appendChild(row);
+    });
+    var ev = document.getElementById('tutorEvidence');
+    var off = itemsApi.evidenceOffset(TUTOR_ITEM);
+    if (off && revealState.evidence) {
+      ev.hidden = false;
+      ev.textContent = '근거 문장: "' + TUTOR_ITEM.passage.slice(off.start, off.end) + '"';
+    } else {
+      ev.hidden = true;
+    }
+    updateRevealButton();
+  }
+
+  document.getElementById('showEvidence').addEventListener('click', function () {
+    revealState.evidence = true;
+    renderTutor();
+  });
+
+  document.getElementById('revealAnswerBtn').addEventListener('click', function () {
+    if (stepState.open < 4 || revealState.shown) return;
+    revealState.shown = true;
+    renderTutor();
+  });
+
+  function applySteps() {
+    Array.prototype.forEach.call(document.querySelectorAll('.step'), function (step) {
+      var n = Number(step.dataset.step);
+      var locked = n > stepState.open;
+      var alreadyOpened = stepState.open > n;
+      step.dataset.locked = String(locked);
+      step.querySelector('.step-body').hidden = locked;
+      step.querySelector('.step-actions').hidden = locked || alreadyOpened;
+      var btn = step.querySelector('[data-reveal]');
+      if (btn) btn.disabled = false;
+    });
+    updateRevealButton();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-reveal]'), function (btn) {
+    btn.addEventListener('click', function () {
+      stepState.open = Number(btn.dataset.reveal);
+      applySteps();
+      var target = document.querySelector('.step[data-step="' + stepState.open + '"]');
+      if (target) target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  });
+
+  /* ---------- 추정 점수 · 간이 결과 리포트 ---------- */
+  var lastReport = null;
+  var lastSkills = { weak: [], strong: [] };
+
+  function sectionTotal(key, tier) {
+    var list = itemsApi.scoringItems(key, tier);
+    return scoring.gradeSection(list, state.answers);
+  }
+
+  function renderScore() {
+    var rw = sectionTotal('rw-m1');
+    var rw2 = sectionTotal('rw-m2', state.tier.rw || 'easy');
+    var mt = sectionTotal('math-m1');
+    var mt2 = sectionTotal('math-m2', state.tier.math || 'easy');
+    var rwLine = { raw: rw.raw + rw2.raw, total: rw.total + rw2.total, perSkill: {} };
+    var mtLine = { raw: mt.raw + mt2.raw, total: mt.total + mt2.total, perSkill: {} };
+    var report = scoring.computeReport({ rw: rwLine, math: mtLine });
+    els.scoreTotal.textContent = String(report.total);
+    els.scoreRw.textContent = String(report.sections.rw.scale);
+    els.scoreMath.textContent = String(report.sections.math.scale);
+    els.scoreRwRaw.textContent = '원점수 ' + rwLine.raw + ' / ' + rwLine.total;
+    els.scoreMathRaw.textContent = '원점수 ' + mtLine.raw + ' / ' + mtLine.total;
+    els.scoreModelVersion.textContent = report.modelVersion;
+    return report;
+  }
+
+  function reportBlock(title, node) {
+    var wrap = document.createElement('div');
+    wrap.className = 'report-block';
+    var h = document.createElement('h3');
+    h.textContent = title;
+    wrap.appendChild(h);
+    wrap.appendChild(node);
+    els.reportBody.appendChild(wrap);
+  }
+
+  function renderReport(report, skills) {
+    els.reportScoreTotal.textContent = String(report.total);
+    els.reportScoreSections.textContent = 'R&W ' + report.sections.rw.scale + ' / 800 · Math ' + report.sections.math.scale + ' / 800';
+    els.reportBody.innerHTML = '';
+
+    var strength = document.createElement('ul');
+    skills.strong.forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = s.label + ' — ' + s.correct + '/' + s.total + ' 정답 (' + s.pct + '%)';
+      strength.appendChild(li);
+    });
+    reportBlock('강점 영역', strength);
+
+    var weak = document.createElement('ul');
+    skills.weak.forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = s.label + ' — ' + s.correct + '/' + s.total + ' 정답 (' + s.pct + '%)';
+      weak.appendChild(li);
+    });
+    reportBlock('보완할 영역', weak);
+
+    var next = document.createElement('ul');
+    ['보완할 영역의 문항을 다시 풀고, 각 오답에서 어떤 계산·근거가 틀렸는지 한 줄로 적어 보세요.',
+      '시간이 더 걸린 문항은 시간 배분을 정해 다시 풀어 보세요.',
+      '이 결과는 참고값이므로, 다음 진단에서 점수 변화의 추이를 함께 보세요.'].forEach(function (t) {
+      var li = document.createElement('li');
+      li.textContent = t;
+      next.appendChild(li);
+    });
+    reportBlock('다음 단계', next);
+  }
+
+  function reportEmailValue() {
+    return (els.reportEmail.value || '').trim();
+  }
+
+  els.reportForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var email = reportEmailValue();
+    var consent = !!els.consentCheck.checked;
+    var message = '';
+    if (!consent) {
+      message = '개인정보 수집·이용에 동의해야 리포트 미리보기를 열 수 있습니다.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      message = '이메일 주소를 정확히 적어 주세요(예: name@example.com).';
+    }
+    var box = els.consentCheck.closest('.consent-box');
+    if (message) {
+      els.reportError.hidden = false;
+      els.reportError.textContent = message;
+      if (!consent) {
+        box.dataset.invalid = 'true';
+        els.consentCheck.focus();
+      } else {
+        els.reportEmail.setAttribute('aria-invalid', 'true');
+        els.reportEmail.focus();
+      }
+      els.reportPreview.hidden = true;
+      return;
+    }
+    box.dataset.invalid = 'false';
+    els.reportEmail.removeAttribute('aria-invalid');
+    els.reportError.hidden = true;
+    els.reportPreviewTo.textContent = '받는 주소: ' + email;
+    renderReport(lastReport, lastSkills);
+    els.reportPreview.hidden = false;
+    els.reportPreview.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+
+  els.consentCheck.addEventListener('change', function () {
+    if (els.consentCheck.checked) {
+      var box = els.consentCheck.closest('.consent-box');
+      box.dataset.invalid = 'false';
+      els.reportError.hidden = true;
+    }
+  });
+
+  document.getElementById('bannerBtn').addEventListener('click', function () {
+    document.getElementById('reportCard').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    els.reportEmail.focus({ preventScroll: true });
+  });
+
+  function showResult() {
+    var rows = renderActual();
+    renderRoutes();
+    renderPace();
+    lastSkills = renderSkills(rows);
+    lastReport = renderScore();
+    renderTutor();
+    applySteps();
+    var weakLabels = lastSkills.weak.map(function (s) { return s.label; });
+    document.getElementById('bannerCopy').textContent =
+      (weakLabels.length ? '보완할 영역은 ' + weakLabels.join(' · ') + '입니다. ' : '') +
+      '이 결과를 바탕으로 학습 계획 상담을 이어갈 수 있습니다.';
+    els.exam.hidden = true;
+    els.result.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 초기화 ---------- */
+  startStage(/[?&]stage=math-m1/.test(location.search) ? 'math-m1' : STAGES[0].key);
+  renderTimer();
+  if (/[?&]screen=result/.test(location.search)) {
+    state.demo = true;
+    // 데모용: 결과 화면을 바로 볼 때는 전 단계를 샘플 응답으로 채운다.
+    STAGES.forEach(function (meta) {
+      var list = itemsApi.scoringItems(meta.key, meta.key.endsWith('-m2') ? 'hard' : null);
+      list.forEach(function (it, i) {
+        if (i % 3 !== 2) state.answers[it.id] = it.answer;
+        // 화면 확인용 샘플 기록(실제 측정 아님): Math 기준 96초 부근에서 흔들리는 값
+        state.timing[it.id] = 70 + ((i * 37 + meta.phase * 11) % 110);
+      });
+      if (!meta.key.endsWith('-m2')) {
+        var g = scoring.gradeSection(list, state.answers);
+        var d = routing.route({ correct: g.raw, total: g.total });
+        state.tier[meta.section] = d.tier;
+        state.moduleResults[meta.key] = { raw: g.raw, total: g.total, decision: d };
+      }
+    });
+    showResult();
+  }
+})();
+</script>
 </body>
 </html>
