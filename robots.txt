@@ -1,2 +1,5 @@
+# 공개 승인 경로: VERTEX SAC 학생선수 진단(sac-app/)만 공개
+# 그 외 미승인 경로(dsat, ez, sat, staging, 루트 Compass 프리뷰)는 계속 차단
 User-agent: *
+Allow: /sac-app/
 Disallow: /
