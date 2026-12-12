@@ -350,7 +350,7 @@ table.tt tr.weekend td{background:#FCFDFB}
 [id]{scroll-margin-top:calc(var(--sw-h,48px) + 10px)}
 </script>
 <script type="text/plain" id="html-diag">
-<div class="proto-bar" role="note"><b>v0.2.2 내부 검수본 (2026-12-12)</b> · 최종 NCAA 규정 및 SVHS/장학금 수치는 검수 대기</div>
+<div class="proto-bar" role="note"><b>VERTEX SAC 공식 안내</b> · 최신 NCAA 규정 및 장학 조건은 공식 상담 시 최종 확인</div>
 
 <header class="site-head">
   <div class="wrap head-in">
@@ -373,7 +373,7 @@ table.tt tr.weekend td{background:#FCFDFB}
         <div class="hero-meta">
           <span class="pill"><i></i>8문항 진단</span>
           <span class="pill"><i></i>축구 · 골프 특화</span>
-          <span class="pill warn"><i></i>수치 · 규정 검수 대기</span>
+          <span class="pill warn"><i></i>수치·규정은 상담 시 최종 확인</span>
         </div>
       </div>
       <div class="hero-side" aria-hidden="true">
@@ -427,7 +427,7 @@ table.tt tr.weekend td{background:#FCFDFB}
           </div>
           <div class="notice-inline" style="margin-top:10px">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#6C7B93" stroke-width="1.6"/><path d="M12 8h.01M11 11.6h1V16h1" stroke="#6C7B93" stroke-width="1.6" stroke-linecap="round"/></svg>
-            <span>NCAA는 고교 <b>코어 과목</b>의 성적을 봅니다. 등급·과목 요건의 최종 기준은 검수 대기입니다.</span>
+            <span>NCAA는 고교 <b>코어 과목</b>의 성적을 봅니다. 등급·과목 요건의 최종 기준은 공식 상담에서 확인해 드립니다.</span>
           </div>
         </div>
 
@@ -616,7 +616,7 @@ table.tt tr.weekend td{background:#FCFDFB}
         </div>
         <textarea id="summary-out" rows="7" readonly aria-label="복사될 내용 미리보기"></textarea>
 
-        <p class="disclaimer">이 진단기는 상담 전 위치를 파악하기 위한 <b>v0.2.2 내부 검수본</b>입니다. 점수 가중치(학업 35 · 어학 25 · 경기력 40)와 트랙 게이트는 VERTEX SAC 내부 가정값이며, 최종 NCAA 규정·SVHS 학점 인정·장학금 수치는 검수 대기입니다. 어떤 결과도 합격이나 장학금 지급을 보장하지 않습니다.</p>
+        <p class="disclaimer">이 진단기는 상담 전 위치를 파악하기 위한 <b>VERTEX SAC 자체 진단 도구</b>입니다. 점수 가중치(학업 35 · 어학 25 · 경기력 40)와 트랙 게이트는 VERTEX SAC 내부 가정값이며, 최종 NCAA 규정·SVHS 학점 인정·장학금 수치는 공식 상담 시 확인해 드립니다. 어떤 결과도 합격이나 장학금 지급을 보장하지 않습니다.</p>
       </section>
     </div>
   </div>
@@ -626,7 +626,7 @@ table.tt tr.weekend td{background:#FCFDFB}
   <div class="wrap foot-in">
     <div class="foot-note">
       <b>VERTEX SAC</b> · Vertex Education의 AI 학생선수 프로그램<br>
-      <span>v0.2.2 내부 검수본 (2026-12-12) · 최종 NCAA 규정 및 SVHS/장학금 수치는 검수 대기 · © 2026 Vertex Education</span>
+      <span>최신 NCAA 규정 및 SVHS/장학금 조건은 공식 상담 시 최종 확인 · © 2026 Vertex Education</span>
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
       <span>상담 문의 · y.hong@vertex.org.vn</span>
@@ -750,7 +750,7 @@ table.tt tr.weekend td{background:#FCFDFB}
 
   function scoreAcademic(s){
     var base = GPA_SCORE[s.gpa];
-    // 시간이 짧을수록 현재 성적의 비중이 커진다 (검수 전 가정)
+    // 시간이 짧을수록 현재 성적의 비중이 커진다 (참고용 가정)
     var adjust = {"중2":-2,"중3":-1,"고1":0,"고2":1,"고3":2}[s.grade];
     return clamp(base + adjust);
   }
@@ -828,7 +828,7 @@ table.tt tr.weekend td{background:#FCFDFB}
     }
 
     if (primary === "NCAA D3" || backup.indexOf("D3") >= 0){
-      why.push("D3는 일반적으로 운동 장학금이 없고 학업·need 기반 지원이 중심입니다(최종 규정 검수 대기). 비용 계획을 함께 세워야 합니다.");
+      why.push("D3는 일반적으로 운동 장학금이 없고 학업·need 기반 지원이 중심입니다(최종 규정은 상담 시 확인). 비용 계획을 함께 세워야 합니다.");
     }
 
     return {overall:overall, primary:primary, backup:backup, plan:plan, badge:badge, badgeTone:badgeTone, why:why, compare:compare};
@@ -1397,7 +1397,7 @@ button{font-family:inherit;font-size:inherit}
 [id]{scroll-margin-top:calc(var(--sw-h,48px) + 10px)}
 </script>
 <script type="text/plain" id="html-soccer">
-<div class="proto-bar" role="note"><b>v0.2.2 내부 검수본 (2026-12-12)</b> · 수치 출처: SVHS·NCAA 공개 자료(2026.12) · 최종 진학 자격은 NCAA 심사</div>
+<div class="proto-bar" role="note"><b>VERTEX SAC 공식 안내</b> · 수치 출처: SVHS·NCAA 공개 자료(2026.12) · 최종 진학 자격은 NCAA 심사</div>
 
 <header class="site-head">
   <div class="wrap head-in">
@@ -1682,7 +1682,7 @@ button{font-family:inherit;font-size:inherit}
             </div>
             <div class="num-card">
               <div class="lab">VERTEX SAC 프로그램 비용</div>
-              <div class="val">상담 안내<small> (검수 대기)</small></div>
+              <div class="val">상담 안내<small> (상담 시 확정)</small></div>
               <p class="note">학년·기간·과목 수에 따라 달라집니다. 확정 전 금액은 안내하지 않습니다.</p>
             </div>
           </div>
@@ -1705,7 +1705,7 @@ button{font-family:inherit;font-size:inherit}
           <button class="faq-q" type="button" aria-expanded="true" aria-controls="a1">한국 학교를 다니면서 미국 고교 학점을 받을 수 있나요?
             <span class="ic" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="#41556B" stroke-width="1.8" stroke-linecap="round"/></svg></span>
           </button>
-          <div class="faq-a open" id="a1">네, SVHS 온라인 정규 과정은 재학 중인 학교와 <b>병행 이수</b>를 전제로 설계합니다. 다만 과목 인정 범위와 이수 조건은 학교·학년에 따라 다르므로, 상담에서 시간표와 함께 확인해야 합니다. 최종 학점 인정 기준은 검수 대기입니다.</div>
+          <div class="faq-a open" id="a1">네, SVHS 온라인 정규 과정은 재학 중인 학교와 <b>병행 이수</b>를 전제로 설계합니다. 다만 과목 인정 범위와 이수 조건은 학교·학년에 따라 다르므로, 상담에서 시간표와 함께 확인해야 합니다. 최종 학점 인정 기준은 상담에서 함께 확인해 드립니다.</div>
         </div>
         <div class="faq-item">
           <button class="faq-q" type="button" aria-expanded="false" aria-controls="a2">내신이 낮으면 아예 시작할 수 없나요?
@@ -1748,7 +1748,7 @@ button{font-family:inherit;font-size:inherit}
         <span class="lab">상담 · 진단 신청</span>
         <span class="mail">y.hong@vertex.org.vn</span>
       </div>
-      <p class="tiny">v0.2.2 내부 검수본 (2026-12-12) · 최종 NCAA 규정 및 SVHS/장학금 수치는 NCAA·SVHS 공개 기준 · 합격·장학금을 보장하지 않습니다.</p>
+      <p class="tiny">최신 NCAA 규정 및 SVHS/장학금 조건은 공식 상담 시 최종 확인 · 합격·장학금을 보장하지 않습니다.</p>
     </section>
   </div>
 </main>
@@ -1757,7 +1757,7 @@ button{font-family:inherit;font-size:inherit}
   <div class="wrap foot-in">
     <div class="foot-note">
       <b>VERTEX SAC</b> · Vertex Education의 AI 학생선수 프로그램 (축구)<br>
-      v0.2.2 내부 검수본 (2026-12-12) · 최종 NCAA 규정 및 SVHS/장학금 수치는 NCAA·SVHS 공개 기준 · © 2026 Vertex Education
+      최신 NCAA 규정 및 SVHS/장학금 조건은 공식 상담 시 최종 확인 · © 2026 Vertex Education
     </div>
     <div class="foot-links">
       <span>y.hong@vertex.org.vn</span>
@@ -2124,7 +2124,7 @@ button{font-family:inherit;font-size:inherit}
 [id]{scroll-margin-top:calc(var(--sw-h,48px) + 10px)}
 </script>
 <script type="text/plain" id="html-golf">
-<div class="proto-bar" role="note"><b>v0.2.2 내부 검수본 (2026-12-12)</b> · 수치 출처: SVHS·NCAA(Bylaw 17.2)·JGS·PGA/LPGA 공개 자료(2026.12) · 옵트인 D1 로스터 남녀 각 9명 · 최종 진학 자격은 NCAA 심사</div>
+<div class="proto-bar" role="note"><b>VERTEX SAC 공식 안내</b> · 수치 출처: SVHS·NCAA(Bylaw 17.2)·JGS·PGA/LPGA 공개 자료(2026.12) · 옵트인 D1 로스터 남녀 각 9명 · 최종 진학 자격은 NCAA 심사</div>
 
 <header class="site-head">
   <div class="wrap head-in">
