@@ -1,5 +1,5 @@
-/* VERTEX SAC 학생선수 진단 — 오프라인 서비스 워커 (v0.2.2 / r3) */
-const VERSION = "vsac-0.2.2-r3";
+/* VERTEX SAC 학생선수 진단 — 오프라인 서비스 워커 (v0.2.3 / r1) */
+const VERSION = "vsac-0.2.3-r1";
 const CORE = [
   "./",
   "./index.html",

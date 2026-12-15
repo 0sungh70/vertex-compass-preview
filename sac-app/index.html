@@ -55,6 +55,79 @@ body.vsac-banner-open{padding-bottom:96px}
 #vsac-update button{border:0;background:#C4EC5B;color:#0E1B33;font-family:inherit;font-weight:900;font-size:12px;
  padding:6px 12px;border-radius:999px;cursor:pointer}
 </style>
+<style id="vsac-apply-css">
+/* ── 1:1 정밀 진단 신청 모달 (셸 레이어, 라이트 DOM) ── */
+.vap-wrap{position:fixed;inset:0;z-index:2000;display:flex;align-items:flex-start;justify-content:center;
+ padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.vap-wrap[hidden]{display:none!important}
+.vap-backdrop{position:fixed;inset:0;background:rgba(9,20,38,.6);
+ -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.vap-dialog{position:relative;width:100%;max-width:520px;margin:0 auto;background:#fff;border-radius:20px;
+ padding:22px 18px 18px;box-shadow:0 24px 64px rgba(9,20,38,.34);outline:none;
+ color:#48566E;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+ font-size:13px;line-height:1.6;animation:vapIn .18s ease-out}
+@media (min-width:520px){ .vap-dialog{padding:26px 24px 22px} }
+@keyframes vapIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.vap-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;border-radius:50%;
+ background:#F1F5FA;color:#5C6B82;font-family:inherit;font-size:20px;line-height:1;cursor:pointer}
+.vap-x:hover{background:#E6EDF6;color:#0F2B5C}
+.vap-eyebrow{margin:0 0 6px;font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#0E7C5A}
+.vap-title{margin:0;padding-right:38px;font-size:19px;font-weight:900;line-height:1.32;letter-spacing:-.03em;color:#0F2B5C}
+.vap-price{margin:7px 0 0;font-size:12px;color:#5C6B82}
+.vap-price b{color:#0F2B5C;font-weight:900}
+.vap-ctx{display:flex;flex-wrap:wrap;gap:6px;margin-top:13px}
+.vap-chip{font-size:10.5px;font-weight:800;color:#0A5B42;background:#E9F7F1;border:1px solid #CFEEDF;
+ border-radius:999px;padding:4px 9px;line-height:1.5}
+.vap-gaps{flex:1 0 100%;margin:1px 0 0;font-size:10.5px;line-height:1.55;color:#6C7B93}
+.vap-form{display:grid;gap:10px;margin-top:14px}
+.vap-f{display:block;min-width:0}
+.vap-f>span{display:block;margin-bottom:4px;font-size:11.5px;font-weight:800;color:#33415A}
+.vap-f em{font-style:normal;margin-left:4px;font-size:9.5px;font-weight:800;color:#0E7C5A}
+.vap-f em.opt{color:#93A1B5}
+.vap-f input,.vap-f select{width:100%;height:42px;padding:0 12px;border:1px solid #D8E3F0;border-radius:11px;
+ background:#FCFDFF;color:#0E1B33;font-family:inherit;font-size:14px;line-height:1.2}
+.vap-f select{padding-right:8px}
+.vap-f input:focus,.vap-f select:focus{outline:none;border-color:#12A374;box-shadow:0 0 0 3px rgba(18,163,116,.15)}
+.vap-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vap-err{margin:0;padding:7px 9px;border:1px solid #F5C6C2;border-radius:9px;background:#FEF3F2;
+ color:#B42318;font-size:11.5px;font-weight:800;line-height:1.5}
+.vap-err[hidden]{display:none}
+.vap-pv-lab{margin:2px 0 0;font-size:10.5px;font-weight:800;color:#6C7B93}
+#vap-preview{width:100%;min-height:104px;padding:10px;border:1px solid #E1E8F2;border-radius:12px;
+ background:#F8FAFD;color:#33415A;font-family:inherit;font-size:11.5px;line-height:1.6;resize:vertical}
+.vap-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:2px}
+@media (min-width:440px){ .vap-actions{grid-template-columns:1.12fr .88fr} }
+.vap-primary{border:0;border-radius:12px;background:#0E7C5A;color:#fff;font-family:inherit;font-size:13.5px;
+ font-weight:900;letter-spacing:-.01em;padding:13px 14px;cursor:pointer;box-shadow:0 8px 18px rgba(14,124,90,.22)}
+.vap-primary:hover{background:#0B6A4C}
+.vap-primary:active{transform:translateY(1px)}
+.vap-secondary{display:flex;align-items:center;justify-content:center;border:1px solid #D8E3F0;border-radius:12px;
+ background:#fff;color:#0F2B5C;font-family:inherit;font-size:13px;font-weight:800;padding:13px 12px;
+ cursor:pointer;text-decoration:none}
+.vap-secondary:hover{border-color:#B9CBE0}
+.vap-note{margin:0;font-size:10.5px;line-height:1.55;color:#6C7B93}
+.vap-fine{margin:2px 0 0;padding-top:8px;border-top:1px solid #EDF2F8;font-size:10px;line-height:1.55;color:#93A1B5}
+.vap-hist{margin-top:12px;padding-top:10px;border-top:1px solid #EDF2F8}
+.vap-hist[hidden]{display:none}
+.vap-hist>b{display:block;font-size:10.5px;font-weight:900;letter-spacing:.02em;color:#33415A}
+.vap-hist ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:5px}
+.vap-hist li{font-size:10.5px;line-height:1.5;color:#5C6B82}
+.vap-hist li span{font-variant-numeric:tabular-nums;color:#93A1B5}
+.vap-hist li button{border:0;background:none;padding:0;margin-left:2px;color:#0E7C5A;font-family:inherit;
+ font-size:10.5px;font-weight:800;text-decoration:underline;cursor:pointer}
+.vap-clr{margin-top:7px;border:0;background:none;padding:0;color:#93A1B5;font-family:inherit;font-size:10px;
+ text-decoration:underline;cursor:pointer}
+.vap-toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:2100;
+ max-width:calc(100% - 32px);padding:11px 16px;border-radius:14px;background:#0E1B33;color:#fff;
+ font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+ font-size:12.5px;font-weight:750;line-height:1.45;text-align:center;
+ box-shadow:0 12px 30px rgba(9,20,38,.32);opacity:0;pointer-events:none;transform:translate(-50%,14px);
+ transition:opacity .2s,transform .2s}
+.vap-toast.show{opacity:1;transform:translate(-50%,0)}
+html.vap-lock,html.vap-lock body{overflow:hidden}
+@media (prefers-reduced-motion:reduce){ .vap-dialog{animation:none} .vap-toast{transition:none} }
+@media print{ .vap-wrap,.vap-toast{display:none!important} }
+</style>
 </head>
 <body>
 <nav class="switch" role="tablist" aria-label="VERTEX SAC 화면 전환">
@@ -318,6 +391,22 @@ table.tt tr.weekend td{background:#FCFDFB}
 .btn-primary:hover{background:#0B6A4C}
 .btn-light{background:#fff;color:var(--navy);border-color:#D8E3F0;padding:11px 16px;font-size:12.5px}
 .btn-light:hover{border-color:#B9CBE0}
+
+/* ── 1:1 정밀 진단 신청 CTA ──────────────────── */
+.apply-card{background:linear-gradient(168deg,#0F2B5C 0%,#173A72 58%,#0E4A46 100%);border-color:#0F2B5C;
+  box-shadow:0 18px 38px rgba(15,43,92,.22);color:#fff}
+.apply-card .ac-kicker{display:inline-block;margin-bottom:6px;font-size:10px;font-weight:900;
+  letter-spacing:.15em;text-transform:uppercase;color:#8FE3C6}
+.apply-card h3{color:#fff;font-size:16.5px;letter-spacing:-.03em;line-height:1.34}
+.apply-card p{color:#C3D2E6;font-size:11.5px;line-height:1.62;margin-top:7px}
+.apply-btn{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:13px;
+  background:var(--lime);color:#12210E;font-family:inherit;font-size:14px;font-weight:900;
+  letter-spacing:-.02em;line-height:1.3;text-align:center;cursor:pointer;
+  box-shadow:0 10px 22px rgba(0,0,0,.2)}
+.apply-btn:hover{background:#D2F278}
+.apply-btn:active{transform:translateY(1px)}
+.apply-btn small{display:block;margin-top:4px;font-size:10.5px;font-weight:750;color:#33421F;letter-spacing:0}
+.apply-card .ac-note{margin-top:9px;font-size:10.5px;color:#9FB4CE;line-height:1.55}
 .copy-card .btn-light{background:#fff;border-color:#fff}
 #summary-out{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:11px;font-family:inherit;font-size:11.5px;line-height:1.6;color:#33415A;background:#FBFDFF;resize:vertical}
 .disclaimer{font-size:10.5px;color:var(--muted-2);line-height:1.6;padding:0 4px}
@@ -587,6 +676,18 @@ table.tt tr.weekend td{background:#FCFDFB}
             <span class="tag gray">갭 보완</span>
           </div>
           <ol class="gap-list" id="gap-list"></ol>
+        </div>
+
+
+        <div class="card apply-card" id="apply-card">
+          <span class="ac-kicker">1:1 정밀 진단 · 로드맵 설계</span>
+          <h3>우리 아이 1:1 정밀 로드맵 신청</h3>
+          <p>위 3개 갭을 12개월 로드맵과 주간 시간표로 다시 설계해 드립니다. 방향과 순서를 1:1 상담으로 확인하는 단계입니다.</p>
+          <button type="button" class="apply-btn" id="apply-btn" data-apply="diag">
+            📋 우리 아이 1:1 정밀 로드맵 신청하기
+            <small>1:1 정밀 진단 파일럿 50만 원 · 본 과정 등록 시 100% 차감</small>
+          </button>
+          <p class="ac-note">지금 계산된 진단 결과 요약이 신청 내용에 자동으로 담깁니다 · 신청서는 카카오톡·문자·메일로 보낼 수 있습니다</p>
         </div>
 
         <div class="card" id="timetable-card">
@@ -1374,6 +1475,18 @@ button{font-family:inherit;font-size:inherit}
 .cta-contact{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px;position:relative}
 .cta-contact .lab{font-size:10.5px;font-weight:900;letter-spacing:.14em;color:#A8C4BE;text-transform:uppercase}
 .cta-contact a.mail{color:#fff;font-size:14px;font-weight:850;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:2px}
+
+/* ── 1:1 정밀 진단 신청 스트립 ───────────────── */
+.apply-strip{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px;padding:14px;
+  border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(255,255,255,.08);position:relative;z-index:2}
+.apply-strip .as-tx{flex:1 1 210px;min-width:0}
+.apply-strip b{display:block;color:#fff;font-size:13.5px;font-weight:850;letter-spacing:-.02em;line-height:1.45}
+.apply-strip .as-tx span{display:block;color:#C6D8D4;font-size:11px;line-height:1.5;margin-top:3px}
+.btn-apply{flex:0 0 auto;border:0;border-radius:999px;background:#fff;color:#173A2E;font-family:inherit;
+  font-size:12.5px;font-weight:900;padding:11px 18px;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.btn-apply:hover{background:#F1FBF6}
+.btn-apply:active{transform:translateY(1px)}
+@media (max-width:520px){ .apply-strip .btn-apply{flex:1 1 100%;text-align:center} }
 .cta-contact a.mail:hover{border-bottom-color:#fff}
 
 /* footer */
@@ -1748,6 +1861,14 @@ button{font-family:inherit;font-size:inherit}
         <span class="lab">상담 · 진단 신청</span>
         <span class="mail">y.hong@vertex.org.vn</span>
       </div>
+
+      <div class="apply-strip">
+        <div class="as-tx">
+          <b>우리 아이 1:1 정밀 로드맵 신청</b>
+          <span>1:1 정밀 진단 파일럿 50만 원 · 본 과정 등록 시 100% 차감</span>
+        </div>
+        <button type="button" class="btn-apply" id="apply-soccer" data-apply="soccer">📋 신청서 작성하기</button>
+      </div>
       <p class="tiny">최신 NCAA 규정 및 SVHS/장학금 조건은 공식 상담 시 최종 확인 · 합격·장학금을 보장하지 않습니다.</p>
     </section>
   </div>
@@ -2110,6 +2231,18 @@ button{font-family:inherit;font-size:inherit}
 .cta-contact{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:20px;position:relative}
 .cta-contact .lab{font-size:10.5px;font-weight:900;letter-spacing:.14em;color:#9FBEB2;text-transform:uppercase}
 .cta-contact a.mail{color:#fff;font-size:14px;font-weight:850;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:2px}
+
+/* ── 1:1 정밀 진단 신청 스트립 ───────────────── */
+.apply-strip{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px;padding:14px;
+  border:1px solid rgba(255,255,255,.22);border-radius:16px;background:rgba(255,255,255,.08);position:relative;z-index:2}
+.apply-strip .as-tx{flex:1 1 210px;min-width:0}
+.apply-strip b{display:block;color:#fff;font-size:13.5px;font-weight:850;letter-spacing:-.02em;line-height:1.45}
+.apply-strip .as-tx span{display:block;color:#C6D8D4;font-size:11px;line-height:1.5;margin-top:3px}
+.btn-apply{flex:0 0 auto;border:0;border-radius:999px;background:#fff;color:#173A2E;font-family:inherit;
+  font-size:12.5px;font-weight:900;padding:11px 18px;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.btn-apply:hover{background:#F1FBF6}
+.btn-apply:active{transform:translateY(1px)}
+@media (max-width:520px){ .apply-strip .btn-apply{flex:1 1 100%;text-align:center} }
 .cta-contact a.mail:hover{border-bottom-color:#fff}
 @media (prefers-reduced-motion:reduce){ *{transition:none !important;scroll-behavior:auto !important} }
 
@@ -2616,6 +2749,14 @@ button{font-family:inherit;font-size:inherit}
         <span class="lab">상담 · 진단 신청</span>
         <span class="mail">y.hong@vertex.org.vn</span>
       </div>
+
+      <div class="apply-strip">
+        <div class="as-tx">
+          <b>우리 아이 1:1 정밀 로드맵 신청</b>
+          <span>1:1 정밀 진단 파일럿 50만 원 · 본 과정 등록 시 100% 차감</span>
+        </div>
+        <button type="button" class="btn-apply" id="apply-golf" data-apply="golf">📋 신청서 작성하기</button>
+      </div>
       <p class="tiny">최신 NCAA 규정 및 장학 조건은 공식 상담 시 최종 확인 · NCAA 장학·로스터는 2025 House 합의(옵트인 D1) 기준 · 최종 진학 자격은 NCAA 심사 · 합격·장학금을 보장하지 않습니다.</p>
     </section>
 
@@ -2690,6 +2831,349 @@ button{font-family:inherit;font-size:inherit}
 })();
 </script>
 
+
+<script id="vsac-apply-js">
+/* VERTEX SAC · 1:1 정밀 진단 · 로드맵 신청 모달
+   백엔드 없이 100% 정적으로 동작: 신청 요약 자동 생성 · 클립보드 복사 · mailto · localStorage 보관 */
+(function(){
+  "use strict";
+  var EMAIL = "y.hong@vertex.org.vn";
+  var LS_APPLY = "vsac.apply.v1";
+  var SPORTS = {soccer:"축구", golf:"골프"};
+  var GRADES = ["중2","중3","고1","고2","고3"];
+  var wrap = null, dialog = null, ctxEl = null, form = null, preview = null,
+      errEl = null, histEl = null, histList = null, toastEl = null, lastFocus = null,
+      ctx = {}, toastTimer = null;
+
+  function esc(v){
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+  function stamp(){
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate()) +
+      " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function savedDiag(){
+    return {sport: lsGet("vsac.v1.sport") || "", grade: lsGet("vsac.v1.grade") || ""};
+  }
+
+  /* ── 모달 DOM (최초 1회만 생성) ─────────────── */
+  function build(){
+    if (wrap) return;
+    wrap = document.createElement("div");
+    wrap.className = "vap-wrap";
+    wrap.setAttribute("hidden", "");
+    wrap.innerHTML =
+      '<div class="vap-backdrop" data-vap-close="1"></div>' +
+      '<div class="vap-dialog" role="dialog" aria-modal="true" aria-labelledby="vap-title" tabindex="-1">' +
+        '<button type="button" class="vap-x" data-vap-close="1" aria-label="신청 창 닫기">&times;</button>' +
+        '<p class="vap-eyebrow">VERTEX SAC · 1:1 정밀 진단</p>' +
+        '<h2 class="vap-title" id="vap-title">우리 아이 1:1 정밀 로드맵 신청</h2>' +
+        '<p class="vap-price">1:1 정밀 진단 파일럿 <b>50만 원</b> · 본 과정 등록 시 <b>100% 차감</b></p>' +
+        '<div class="vap-ctx" id="vap-ctx"></div>' +
+        '<form class="vap-form" id="vap-form" novalidate>' +
+          '<label class="vap-f"><span>학부모 성함 <em>필수</em></span>' +
+            '<input type="text" name="name" autocomplete="name" placeholder="예: 홍길동"></label>' +
+          '<label class="vap-f"><span>연락처 <em>필수</em></span>' +
+            '<input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></label>' +
+          '<label class="vap-f"><span>이메일 <em class="opt">선택</em></span>' +
+            '<input type="email" name="email" autocomplete="email" placeholder="name@example.com"></label>' +
+          '<div class="vap-row">' +
+            '<label class="vap-f"><span>종목</span><select name="sport">' +
+              '<option value="soccer">축구</option><option value="golf">골프</option></select></label>' +
+            '<label class="vap-f"><span>학생 학년</span><select name="grade">' +
+              '<option value="">선택 안 함</option><option value="중2">중2</option><option value="중3">중3</option>' +
+              '<option value="고1">고1</option><option value="고2">고2</option><option value="고3">고3</option></select></label>' +
+          '</div>' +
+          '<label class="vap-f"><span>소속 아카데미 · 클럽 <em class="opt">선택</em></span>' +
+            '<input type="text" name="club" placeholder="예: ○○ FC U18"></label>' +
+          '<p class="vap-err" id="vap-err" hidden></p>' +
+          '<p class="vap-pv-lab">신청 내용 미리보기 — 아래 내용이 그대로 복사됩니다</p>' +
+          '<textarea id="vap-preview" rows="7" readonly aria-label="신청 내용 미리보기"></textarea>' +
+          '<div class="vap-actions">' +
+            '<button type="button" class="vap-primary" id="vap-copy">신청 내용 복사하기</button>' +
+            '<a class="vap-secondary" id="vap-mail" href="mailto:y.hong@vertex.org.vn">메일로 보내기</a>' +
+          '</div>' +
+          '<p class="vap-note">복사한 내용을 카카오톡·문자·메일로 보내 주세요. 연락처는 신청 확인에만 사용합니다.</p>' +
+          '<p class="vap-fine">진단 결과와 1:1 상담은 진학 방향을 설계하기 위한 것으로, 합격이나 장학금 지급을 보장하지 않습니다. ' +
+            '최신 NCAA 규정·장학 조건은 상담 시 최종 확인합니다.</p>' +
+        '</form>' +
+        '<div class="vap-hist" id="vap-hist" hidden><b>최근 신청 내역 · 이 기기에만 보관</b>' +
+          '<ul id="vap-hist-list"></ul><button type="button" class="vap-clr" id="vap-hist-clr">내역 지우기</button></div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+
+    dialog = wrap.querySelector(".vap-dialog");
+    ctxEl = wrap.querySelector("#vap-ctx");
+    form = wrap.querySelector("#vap-form");
+    preview = wrap.querySelector("#vap-preview");
+    errEl = wrap.querySelector("#vap-err");
+    histEl = wrap.querySelector("#vap-hist");
+    histList = wrap.querySelector("#vap-hist-list");
+
+    toastEl = document.createElement("div");
+    toastEl.className = "vap-toast";
+    toastEl.setAttribute("role", "status");
+    toastEl.setAttribute("aria-live", "polite");
+    document.body.appendChild(toastEl);
+
+    wrap.addEventListener("click", function(e){
+      var t = e.target;
+      if (t && t.getAttribute && t.getAttribute("data-vap-close")) close();
+    });
+    form.addEventListener("submit", function(e){ e.preventDefault(); doCopy(); });
+    form.addEventListener("input", onEdit);
+    form.addEventListener("change", onEdit);
+    wrap.querySelector("#vap-copy").addEventListener("click", doCopy);
+    wrap.querySelector("#vap-mail").addEventListener("click", doMail);
+    wrap.querySelector("#vap-hist-clr").addEventListener("click", function(){
+      try { localStorage.removeItem(LS_APPLY); } catch(e){}
+      renderHistory();
+      toast("최근 신청 내역을 지웠습니다");
+    });
+    histList.addEventListener("click", function(e){
+      var b = e.target && e.target.closest ? e.target.closest("button[data-idx]") : null;
+      if (!b) return;
+      var it = readHistory()[Number(b.getAttribute("data-idx"))];
+      if (it && it.text){
+        preview.value = it.text;
+        preview.scrollTop = 0;
+        if (preview.focus) preview.focus();
+        toast("이전 신청 내용을 미리보기에 불러왔습니다");
+      }
+    });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape" && wrap && !wrap.hasAttribute("hidden")) close();
+    });
+  }
+
+  /* ── 값 읽기·검증 ───────────────────────────── */
+  function readForm(){
+    var g = function(n){ var el = form.elements[n]; return el ? String(el.value || "").trim() : ""; };
+    return {name:g("name"), phone:g("phone"), email:g("email"), sport:g("sport") || "soccer", grade:g("grade"), club:g("club")};
+  }
+  function validate(d){
+    if (!d.name) return "학부모 성함을 입력해 주세요.";
+    if (d.phone.replace(/[^0-9]/g, "").length < 8) return "연락처를 정확히 입력해 주세요. (예: 010-0000-0000)";
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return "이메일 형식을 확인해 주세요.";
+    return "";
+  }
+  function setErr(msg){
+    if (!errEl) return;
+    errEl.textContent = msg || "";
+    if (msg) errEl.removeAttribute("hidden"); else errEl.setAttribute("hidden", "");
+  }
+  function onEdit(){
+    setErr("");
+    renderCtx();
+    preview.value = buildText(readForm());
+  }
+
+  /* ── 진단 결과 맥락 (진단기 화면에서 그대로 읽어옴) ── */
+  function diagCtx(kind){
+    var sd = savedDiag();
+    var out = {
+      source: kind === "soccer" ? "축구 리플릿" : (kind === "golf" ? "골프 리플릿" : "진단기"),
+      sport: sd.sport || (kind === "golf" ? "golf" : "soccer"),
+      grade: sd.grade || ""
+    };
+    if (kind !== "diag") return out;
+    try {
+      var host = document.getElementById("v-diag");
+      var root = host && host.shadowRoot;
+      if (!root) return out;
+      var ov = root.getElementById("overall-score");
+      var pl = root.getElementById("track-plan");
+      var kick = root.getElementById("score-kicker");
+      if (ov && ov.textContent.trim()) out.overall = ov.textContent.trim();
+      if (pl && pl.textContent.trim()) out.plan = pl.textContent.trim();
+      if (kick){
+        var parts = kick.textContent.replace("종합 준비도", "").replace(/[\u00b7]/g, " ").split(/\s+/).filter(Boolean);
+        if (parts.length >= 2){
+          out.grade = parts[0];
+          out.sport = parts.indexOf("골프") >= 0 ? "golf" : "soccer";
+        }
+      }
+      var gaps = Array.prototype.slice.call(root.querySelectorAll("#gap-list h4"))
+        .map(function(h){ return h.textContent.trim(); }).filter(Boolean);
+      if (gaps.length) out.gaps = gaps;
+    } catch(e){}
+    return out;
+  }
+  function renderCtx(){
+    var d = readForm();
+    var chips = [];
+    var who = [d.grade, SPORTS[d.sport]].filter(Boolean).join(" · ");
+    if (who) chips.push(who);
+    if (ctx.overall) chips.push("종합 " + ctx.overall + " / 100");
+    if (ctx.plan) chips.push(ctx.plan);
+    var html = chips.map(function(c){ return '<span class="vap-chip">' + esc(c) + "</span>"; }).join("");
+    if (ctx.gaps && ctx.gaps.length){
+      html += '<p class="vap-gaps">지금 채워야 할 ' + ctx.gaps.length + '가지: ' + esc(ctx.gaps.join(" · ")) + "</p>";
+    } else {
+      html += '<p class="vap-gaps">진단기에서 결과를 먼저 확인하면 3축 준비도와 방향 예시가 신청 내용에 함께 담깁니다.</p>';
+    }
+    ctxEl.innerHTML = html;
+  }
+
+  /* ── 신청 요약 텍스트 ───────────────────────── */
+  function buildText(d){
+    var L = [];
+    L.push("[VERTEX SAC · 1:1 정밀 진단 · 로드맵 신청]");
+    L.push("· 신청 구분: 1:1 정밀 진단 파일럿 (50만 원 · 본 과정 등록 시 100% 차감)");
+    L.push("· 학부모 성함: " + (d.name || "-"));
+    L.push("· 연락처: " + (d.phone || "-"));
+    L.push("· 이메일: " + (d.email || "미기재"));
+    L.push("· 학생: " + [(d.grade || "학년 미기재"), (SPORTS[d.sport] || "종목 미기재")].join(" · "));
+    L.push("· 소속 아카데미·클럽: " + (d.club || "미기재"));
+    L.push("");
+    if (ctx.overall || ctx.plan || (ctx.gaps && ctx.gaps.length)){
+      L.push("· 진단기 결과 요약 (진단기 자체 가중치 기준)");
+      if (ctx.overall) L.push("  - 종합 준비도: " + ctx.overall + " / 100");
+      if (ctx.plan) L.push("  - 상담용 진학 방향 예시: " + ctx.plan);
+      if (ctx.gaps && ctx.gaps.length){
+        L.push("  - 지금 채워야 할 과제");
+        for (var i = 0; i < ctx.gaps.length; i++) L.push("    " + (i+1) + ") " + ctx.gaps[i]);
+      }
+      L.push("");
+    }
+    L.push("· 신청 일시: " + stamp() + " (KST)");
+    L.push("· 문의: " + EMAIL);
+    L.push("");
+    L.push("※ 진단 결과와 1:1 상담은 진학 방향 설계용이며, 합격·장학금 지급을 보장하지 않습니다.");
+    return L.join("\n");
+  }
+
+  /* ── 보관 (이 기기에만) ─────────────────────── */
+  function readHistory(){
+    try {
+      var arr = JSON.parse(localStorage.getItem(LS_APPLY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+  function saveEntry(d, text){
+    var arr = readHistory();
+    arr.unshift({at:stamp(), name:d.name, phone:d.phone, email:d.email, sport:d.sport,
+      grade:d.grade, club:d.club, overall:ctx.overall || "", plan:ctx.plan || "", text:text});
+    try { localStorage.setItem(LS_APPLY, JSON.stringify(arr.slice(0, 10))); } catch(e){}
+    renderHistory();
+  }
+  function renderHistory(){
+    if (!histEl) return;
+    var arr = readHistory();
+    if (!arr.length){ histEl.setAttribute("hidden", ""); histList.innerHTML = ""; return; }
+    histList.innerHTML = arr.map(function(it, i){
+      var who = [it.grade, SPORTS[it.sport] || ""].filter(Boolean).join(" ");
+      return "<li><span>" + esc(it.at) + "</span> · " + esc(it.name) + " · " + esc(it.phone) +
+        (who ? " · " + esc(who) : "") + ' <button type="button" data-idx="' + i + '">내용 보기</button></li>';
+    }).join("");
+    histEl.removeAttribute("hidden");
+  }
+
+  /* ── 복사·메일 ─────────────────────────────── */
+  function legacyCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    var ok = false;
+    try { ta.select(); ok = document.execCommand("copy"); } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text, cb){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ cb(true); }, function(){ cb(legacyCopy(text)); });
+      return;
+    }
+    cb(legacyCopy(text));
+  }
+  function toast(msg){
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 3400);
+  }
+  function doCopy(){
+    var d = readForm(), msg = validate(d);
+    if (msg){ setErr(msg); return; }
+    setErr("");
+    var text = buildText(d);
+    preview.value = text;
+    saveEntry(d, text);
+    copyText(text, function(ok){
+      if (ok){
+        toast("신청 내용을 복사했습니다 · 카카오톡·문자·메일에 그대로 붙여넣으세요");
+      } else {
+        try { preview.focus(); preview.select(); } catch(e){}
+        toast("복사가 차단되었습니다 · 미리보기 글자를 길게 눌러 복사해 주세요");
+      }
+    });
+  }
+  function doMail(e){
+    var d = readForm(), msg = validate(d);
+    if (msg){ if (e) e.preventDefault(); setErr(msg); return; }
+    setErr("");
+    var text = buildText(d);
+    preview.value = text;
+    saveEntry(d, text);
+    var a = wrap.querySelector("#vap-mail");
+    a.setAttribute("href", "mailto:" + EMAIL +
+      "?subject=" + encodeURIComponent("[VERTEX SAC] 1:1 정밀 진단 신청 — " + d.name) +
+      "&body=" + encodeURIComponent(text));
+    copyText(text, function(){});
+    toast("메일 앱으로 신청 내용을 엽니다 · 열리지 않으면 복사된 내용을 붙여넣어 주세요");
+  }
+
+  /* ── 열기 / 닫기 ───────────────────────────── */
+  function open(opts){
+    build();
+    ctx = opts || {};
+    lastFocus = document.activeElement;
+    var sd = savedDiag();
+    var sport = ctx.sport || sd.sport || "soccer";
+    var grade = ctx.grade || sd.grade || "";
+    form.elements.sport.value = (sport === "golf") ? "golf" : "soccer";
+    form.elements.grade.value = GRADES.indexOf(grade) >= 0 ? grade : "";
+    setErr("");
+    renderCtx();
+    preview.value = buildText(readForm());
+    renderHistory();
+    wrap.removeAttribute("hidden");
+    document.documentElement.classList.add("vap-lock");
+    wrap.scrollTop = 0;
+    try { if (dialog.focus) dialog.focus({preventScroll:true}); } catch(e){}
+  }
+  function close(){
+    if (!wrap) return;
+    wrap.setAttribute("hidden", "");
+    document.documentElement.classList.remove("vap-lock");
+    if (lastFocus && lastFocus.focus){ try { lastFocus.focus(); } catch(e){} }
+  }
+
+  /* ── 어떤 화면(섀도 루트)의 버튼이든 data-apply로 연결 ── */
+  document.addEventListener("click", function(e){
+    var path = (e.composedPath && e.composedPath()) || [];
+    for (var i = 0; i < path.length; i++){
+      var el = path[i];
+      if (el && el.nodeType === 1 && el.getAttribute){
+        var kind = el.getAttribute("data-apply");
+        if (kind){ e.preventDefault(); open(diagCtx(kind)); return; }
+      }
+    }
+  }, false);
+
+  window.VSACApply = {open: function(o){ open(o || diagCtx("diag")); }, close: close};
+})();
+</script>
 <script>
 (function(){
   "use strict";
