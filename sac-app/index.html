@@ -3143,7 +3143,7 @@ button{font-family:inherit;font-size:inherit}
     var sport = ctx.sport || sd.sport || "soccer";
     var grade = ctx.grade || sd.grade || "";
     form.elements.sport.value = (sport === "golf") ? "golf" : "soccer";
-    form.elements.grade.value = GRADES.indexOf(grade) >= 0 ? grade : "";
+    if (GRADES.indexOf(grade) >= 0) form.elements.grade.value = grade;
     setErr("");
     renderCtx();
     preview.value = buildText(readForm());
