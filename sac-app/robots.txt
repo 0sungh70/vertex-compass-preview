@@ -1,3 +1,0 @@
-# VERTEX SAC 학생선수 진단(sac-app/) — 공개 승인 2026-12-12
-User-agent: *
-Allow: /
